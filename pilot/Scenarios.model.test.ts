@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixture, isVndBackgroundScenario, isVndToBeScenario, scenarioGroups, scenarios, ungroupedScenarioIds, vndStandards } from './scenarios';
+import { fixture, isVndBackgroundScenario, isVndToBeScenario, scenarioGroups, scenarios, ungroupedScenarioIds, vndStandards, vndResultAnswer, vndCorrectedAnswer, vndCleanAnswer } from './scenarios';
 
 describe('pilot explanations', () => {
   it('answers a definition without pretending to research a company', () => {
@@ -40,5 +40,15 @@ describe('pilot explanations', () => {
     expect(isVndBackgroundScenario('vndBackground')).toBe(true);
     expect(isVndBackgroundScenario('vndBackgroundToBe')).toBe(true);
     expect(vndStandards).toHaveLength(4);
+  });
+  it('uses the reference VND report with separate deviations and recommendations', () => {
+    const rows = vndResultAnswer.split('\n').filter(line => /^\| \d+ \|/.test(line));
+    expect(rows).toHaveLength(7);
+    expect(vndResultAnswer.match(/Требование в Групповом Стандарте № 5246/g)).toHaveLength(2);
+    expect(vndResultAnswer).toContain('**Рекомендации**');
+    expect(fixture('vnd', 'run', 0).answer).toBe(vndResultAnswer);
+    expect(vndCorrectedAnswer).toContain('матрица полномочий');
+    expect(vndCorrectedAnswer).not.toContain('Порог регистрации потерь');
+    expect(vndCleanAnswer).not.toContain('|');
   });
 });
