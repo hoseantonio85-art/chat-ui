@@ -762,7 +762,7 @@ function App() {
       appendToThread(id, {id:crypto.randomUUID(), role:ERoles.bot, text:'Проверка выполняется. Я сообщу о результате в этом диалоге.', timeCreated:new Date(sentAt + 1).toISOString()});
       return;
     }
-    addMessageAction(ctx, {id:`vnd-complete-${crypto.randomUUID()}`, role:ERoles.bot, text:'Документ уже прошёл повторную проверку и соответствует выбранному стандарту.', timeCreated:new Date(sentAt + 1).toISOString()});
+    addMessageAction(ctx, {id:`vnd-complete-${crypto.randomUUID()}`, role:ERoles.bot, text:'✅ Документ соответствует требованиям. Он уже прошёл повторную проверку.', timeCreated:new Date(sentAt + 1).toISOString()});
   }
 
   function replayResponseFormats() {

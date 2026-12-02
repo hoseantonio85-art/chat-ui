@@ -2,7 +2,7 @@ name: Publish VND prototype
 on:
   push:
     branches: [universal-agent-ui-pilot]
-    paths: ['pilot/vnd/**', 'pilot/scenario-map/**', 'pilot/vndToBePreview.ts', 'pilot/scenarios.ts', 'src/components/Chat/components/Table/**', 'src/components/Chat/components/Message/**', 'pilot/scripts/vnd-map-screens.cjs', 'pilot/VndEntry.tsx', 'pilot/vnd.css', 'pilot/scripts/vnd-browser-check.cjs', '.github/workflows/vnd-pages.yml']
+    paths: ['pilot/vnd/**', 'pilot/scenario-map/**', 'pilot/vndToBePreview.ts', 'pilot/scenarios.ts', 'pilot/VndBackground.tsx', 'pilot/atlasPreview.ts', 'src/components/Chat/components/Table/**', 'src/components/Chat/components/Message/**', 'pilot/scripts/vnd-map-screens.cjs', 'pilot/VndEntry.tsx', 'pilot/vnd.css', 'pilot/scripts/vnd-browser-check.cjs', '.github/workflows/vnd-pages.yml']
 permissions:
   contents: write
 
@@ -36,7 +36,7 @@ jobs:
           node scripts/vnd-map-screens.cjs
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/scenario-map/screens/vnd-to-be-*.png
+          git add public/scenario-map/screens/vnd-to-be-*.png public/scenario-map/screens/vnd-05-result.png public/scenario-map/screens/vnd-06-saved.png public/scenario-map/screens/reply-ready-03-read.png
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh VND TO-BE map screens for both outcomes'
             git push origin HEAD:universal-agent-ui-pilot

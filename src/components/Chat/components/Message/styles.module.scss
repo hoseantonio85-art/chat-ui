@@ -86,6 +86,19 @@
     border-radius: 24px 24px 24px 4px;
   }
 
+  &VndOutcome {
+    .messageTitle > * > p:first-child {
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .messageTitle > * > p:nth-child(2) {
+      font-size: 0.875em;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+  }
+
   &VndReport {
     box-sizing: border-box;
     width: 100%;

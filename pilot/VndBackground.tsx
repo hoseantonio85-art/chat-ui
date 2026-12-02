@@ -5,6 +5,7 @@ import { ERoles, type IMessage } from '@/types';
 import type { ChatThread } from '../src/components/ThreadDrawer/context';
 import { appendEvent, createRun, type AgentRun } from '../src/components/AgentActivity/model';
 import { appendExplanation, vndBackgroundExplanation } from './scenarioExplanations';
+import { vndCleanAnswer } from './scenarios';
 import {
   applyVndBackgroundEvent,
   canSaveVnd,
@@ -119,8 +120,8 @@ export function useVndBackground<T extends BackgroundThread>(options: {
         id: crypto.randomUUID(),
         role: ERoles.bot,
         text: isToBe
-          ? '**Проверка завершена.** Отклонений от выбранного группового стандарта не найдено.'
-          : '**Проверка завершена.** Отклонений от выбранного группового стандарта не найдено.\n\nПредлагаю сохранить актуальный ВНД в базу знаний, в папку «Стандарты». **Напишите «Да»**, чтобы подтвердить, или укажите другую папку: «Внутренние нормативные документы» или «Методология».',
+          ? vndCleanAnswer
+          : vndCleanAnswer + '\n\nПредлагаю сохранить актуальный ВНД в базу знаний, в папку «Стандарты». **Напишите «Да»**, чтобы подтвердить, или укажите другую папку: «Внутренние нормативные документы» или «Методология».',
         timeCreated: new Date(completedAt).toISOString(),
       };
       const messages = [result];

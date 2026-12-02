@@ -17,6 +17,12 @@ const states=[['start','01-start'],['standard','02-standard'],['result','03-resu
       await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:path.join(target,'vnd-to-be-'+file+'.png'),animations:'disabled'});
     }
-    console.log('Refreshed all 11 VND TO-BE screen states.');
+    for(const [id,file] of [['vnd.result','vnd-05-result'],['vnd.saved','vnd-06-saved'],['reply-ready.read','reply-ready-03-read']]){
+      await page.goto('http://127.0.0.1:4410/?atlas='+id+'&embed=1');
+      await page.getByText('✅ Документ соответствует требованиям',{exact:true}).waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:path.join(target,file+'.png'),animations:'disabled'});
+    }
+    console.log('Refreshed 11 VND TO-BE and three related result screen states.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

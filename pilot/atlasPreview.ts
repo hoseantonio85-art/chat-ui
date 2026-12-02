@@ -8,7 +8,7 @@ import type { ResponseFormatsDraft } from './ResponseFormats';
 import type { VndContextualQuestion } from './VndBackground.model';
 import { createReasoningPreview, reasoningSteps, type ReasoningStepId } from './reasoningPreview';
 import { createVndToBePreview, vndToBeSteps, type VndToBeStepId } from './vndToBePreview';
-import { type ScenarioId, vndStandardPrompt } from './scenarios';
+import { type ScenarioId, vndStandardPrompt, vndCleanAnswer } from './scenarios';
 import {
   addCsiComment,
   addFeedbackClarification,
@@ -138,7 +138,7 @@ const pendingMessage: IMessage = {
 const resultMessage: IMessage = {
   id: 'atlas-vnd-result',
   role: ERoles.bot,
-  text: '**Проверка завершена.** Отклонений от выбранного группового стандарта не найдено.\n\nПредлагаю сохранить актуальный ВНД в базу знаний, в папку «Стандарты». **Напишите «Да»**, чтобы подтвердить, или укажите другую папку: «Внутренние нормативные документы» или «Методология».',
+  text: vndCleanAnswer + '\n\nПредлагаю сохранить актуальный ВНД в базу знаний, в папку «Стандарты». **Напишите «Да»**, чтобы подтвердить, или укажите другую папку: «Внутренние нормативные документы» или «Методология».',
   timeCreated: at(10),
 };
 const saveRequestMessage: IMessage = {

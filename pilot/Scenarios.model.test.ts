@@ -44,11 +44,14 @@ describe('pilot explanations', () => {
   it('uses the reference VND report with separate deviations and recommendations', () => {
     const rows = vndResultAnswer.split('\n').filter(line => /^\| \d+ \|/.test(line));
     expect(rows).toHaveLength(7);
-    expect(vndResultAnswer.match(/Требование в Групповом Стандарте № 5246/g)).toHaveLength(2);
+    expect(vndResultAnswer.match(/Требование № 5246/g)).toHaveLength(2);
     expect(vndResultAnswer).toContain('**Рекомендации**');
     expect(fixture('vnd', 'run', 0).answer).toBe(vndResultAnswer);
     expect(vndCorrectedAnswer).toContain('матрица полномочий');
     expect(vndCorrectedAnswer).not.toContain('Порог регистрации потерь');
     expect(vndCleanAnswer).not.toContain('|');
+    expect(vndCleanAnswer).toMatch(/^✅ Документ соответствует требованиям\n\nПроверка завершена, отклонений/);
+    expect(vndCorrectedAnswer).toMatch(/^✅ Документ соответствует требованиям\n\nПовторная проверка завершена/);
+    expect(vndResultAnswer).toMatch(/^⚠️ В документе выявлены отклонения/);
   });
 });

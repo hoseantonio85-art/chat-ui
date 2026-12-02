@@ -148,7 +148,8 @@ export const Message = React.memo((props: IMessageProps) => {
 		}
 	}, [fileIds]);
 
-	const isVndReport = typeof text === 'string' && text.includes('Требование в Групповом Стандарте № 5246');
+	const isVndReport = typeof text === 'string' && (text.includes('Требование № 5246') || text.includes('Требование в Групповом Стандарте № 5246'));
+	const isVndOutcome = role === ERoles.bot && typeof text === 'string' && /^(✅ Документ соответствует требованиям|⚠️ В документе выявлены отклонения)\n\n/.test(text);
 	const bubble = (loader || text || fileIds.length > 0 || !!graphsData || !!messageAddon) && (
 		<div
 			data-contextual-prompt={contextualPrompt || undefined}
@@ -159,6 +160,7 @@ export const Message = React.memo((props: IMessageProps) => {
 				[classes.messageUser]: role === ERoles.user,
 				[classes.messageWithFiles]: files.length > 0,
 				[classes.messageVndReport]: isVndReport,
+				[classes.messageVndOutcome]: isVndOutcome,
 			})}
 		>
 			<Title
