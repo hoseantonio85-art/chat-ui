@@ -148,6 +148,7 @@ export const Message = React.memo((props: IMessageProps) => {
 		}
 	}, [fileIds]);
 
+	const isVndReport = typeof text === 'string' && text.includes('Требование в Групповом Стандарте № 5246');
 	const bubble = (loader || text || fileIds.length > 0 || !!graphsData || !!messageAddon) && (
 		<div
 			data-contextual-prompt={contextualPrompt || undefined}
@@ -157,6 +158,7 @@ export const Message = React.memo((props: IMessageProps) => {
 				[classes.messageSending]: sending,
 				[classes.messageUser]: role === ERoles.user,
 				[classes.messageWithFiles]: files.length > 0,
+				[classes.messageVndReport]: isVndReport,
 			})}
 		>
 			<Title
@@ -170,7 +172,7 @@ export const Message = React.memo((props: IMessageProps) => {
 				) : (
 					<MarkdownViewer
 						markdown={text}
-						customOptions={{ overrides: { table: { component: Table } } }}
+						customOptions={{ overrides: { table: { component: Table, props: { vndReport: isVndReport } } } }}
 					/>
 				)}
 			</Title>

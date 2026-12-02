@@ -86,6 +86,27 @@
     border-radius: 24px 24px 24px 4px;
   }
 
+  &VndReport {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+
+    .messageTitle {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: visible;
+
+      > * {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+  }
+
   &WithFiles {
     display: flex;
     flex-direction: column;

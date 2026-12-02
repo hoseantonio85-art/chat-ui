@@ -65,6 +65,24 @@ require('node:fs').mkdirSync(output, {recursive:true});
     assert.equal(await recommendations.getByRole('row').count(),6);
     assert.equal(await deviations.getByRole('columnheader').count(),3);
     assert.equal(await recommendations.getByRole('columnheader').count(),3);
+    const checkReportWidths = async (first, second) => {
+      const measures = await Promise.all([first, second].map(table => table.evaluate(el => {
+        const card = el.parentElement;
+        const bubble = el.closest('[class*="messageVndReport"]');
+        const rect = el.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        const bubbleRect = bubble?.getBoundingClientRect();
+        const columns = [...el.querySelectorAll('thead th')].map(cell => cell.getBoundingClientRect().width);
+        return {width:rect.width, cardWidth:cardRect.width, cardFits:!!bubbleRect && cardRect.left>=bubbleRect.left && cardRect.right<=bubbleRect.right+1, scroll:el.scrollWidth-el.clientWidth, cardScroll:card.scrollWidth-card.clientWidth, columns, layout:getComputedStyle(el).tableLayout, wrap:getComputedStyle(el.querySelector('td:nth-child(2)')).whiteSpace};
+      })));
+      for(const m of measures) {
+        assert.ok(m.cardFits && m.scroll<=2 && m.cardScroll<=2 && m.layout==='fixed' && m.wrap==='normal',JSON.stringify(m));
+        assert.ok(m.columns.length===3 && m.columns[1]>m.columns[2] && m.columns[2]>m.columns[0],JSON.stringify(m));
+      }
+      assert.ok(Math.abs(measures[0].width-measures[1].width)<=1,JSON.stringify(measures));
+      for(let i=0;i<3;i++) assert.ok(Math.abs(measures[0].columns[i]-measures[1].columns[i])<=1,JSON.stringify(measures));
+    };
+    await checkReportWidths(deviations,recommendations);
     await page.screenshot({path:path.join(output,'findings-result.png')});
     await closeChat();
     await page.goto(origin+'/vnd/?review=clean#knowledge');
@@ -78,6 +96,14 @@ require('node:fs').mkdirSync(output, {recursive:true});
     await closeChat();
     await page.goto(origin+'/');
     await page.getByRole('button',{name:'Закрыть чат',exact:true}).waitFor();
+    await page.goto(origin+'/?atlas=vnd-to-be.result&embed=1');
+    const atlasDeviation=page.getByRole('table').filter({hasText:'Выявленное отклонение в документе ДЗО'});
+    const atlasRecommendation=page.getByRole('table').filter({hasText:'Что рекомендуем закрепить'});
+    await atlasDeviation.waitFor(); await atlasRecommendation.waitFor();
+    await checkReportWidths(atlasDeviation,atlasRecommendation);
+    await page.setViewportSize({width:800,height:900});
+    await checkReportWidths(atlasDeviation,atlasRecommendation);
+    await page.setViewportSize({width:1728,height:1100});
     await page.goto(origin+'/scenario-map/');
     await page.locator('#root').filter({hasText:/ВНД/}).waitFor();
     await page.screenshot({path:path.join(output,'scenario-map.png'),fullPage:true});

@@ -2,7 +2,7 @@ name: Publish VND prototype
 on:
   push:
     branches: [universal-agent-ui-pilot]
-    paths: ['pilot/vnd/**', 'pilot/scenario-map/**', 'pilot/vndToBePreview.ts', 'pilot/scripts/vnd-map-screens.cjs', 'pilot/VndEntry.tsx', 'pilot/vnd.css', 'pilot/scripts/vnd-browser-check.cjs', '.github/workflows/vnd-pages.yml']
+    paths: ['pilot/vnd/**', 'pilot/scenario-map/**', 'pilot/vndToBePreview.ts', 'pilot/scenarios.ts', 'src/components/Chat/components/Table/**', 'src/components/Chat/components/Message/**', 'pilot/scripts/vnd-map-screens.cjs', 'pilot/VndEntry.tsx', 'pilot/vnd.css', 'pilot/scripts/vnd-browser-check.cjs', '.github/workflows/vnd-pages.yml']
 permissions:
   contents: write
 

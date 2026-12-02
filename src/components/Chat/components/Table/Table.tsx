@@ -7,7 +7,7 @@ import { ClickDownloadTable } from './metrics';
 import classes from './styles.module.scss';
 import { exportTableToExcel } from './utils';
 
-export const Table = ({ children }: { children: React.ReactNode }) => {
+export const Table = ({ children, vndReport = false }: { children: React.ReactNode; vndReport?: boolean }) => {
 	const { t } = useTranslation();
 
 	const { trackEvent } = useTracking();
@@ -34,7 +34,7 @@ export const Table = ({ children }: { children: React.ReactNode }) => {
 	return (
 		<Row
 			ref={tableRef1}
-			className={classes.wrapper}
+			className={vndReport ? `${classes.wrapper} ${classes.vndReport}` : classes.wrapper}
 			direction="column"
 			align="top"
 			justify="start"
