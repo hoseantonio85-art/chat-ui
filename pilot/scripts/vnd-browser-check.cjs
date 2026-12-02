@@ -64,6 +64,9 @@ require('node:fs').mkdirSync(output, {recursive:true});
     await page.getByText('⚠️ В документе выявлены отклонения',{exact:true}).waitFor();
     assert.equal(await deviations.getByRole('columnheader',{name:'Требование № 5246',exact:true}).count(),1);
     assert.equal(await recommendations.getByRole('columnheader',{name:'Требование № 5246',exact:true}).count(),1);
+    for (const table of [deviations, recommendations]) {
+      assert.ok(await table.getByRole('columnheader').evaluateAll(cells => cells.every(cell => getComputedStyle(cell).textAlign === 'left')));
+    }
     assert.equal(await deviations.getByRole('row').count(),3);
     assert.equal(await recommendations.getByRole('row').count(),6);
     assert.equal(await deviations.getByRole('columnheader').count(),3);
