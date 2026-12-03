@@ -1,6 +1,194 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>НОРМ · TO-BE · Навыки ассистента</title><style>
 *{box-sizing:border-box}body{margin:0;font:16px Arial,sans-serif;color:#202427;background:#f4f6f7}button,textarea{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,textarea:focus-visible{outline:2px solid #16876d;outline-offset:3px}button:disabled{cursor:default}svg{display:block;flex-shrink:0} .host{position:fixed;inset:0;display:flex;gap:0;pointer-events:none}.side{width:88px;flex-shrink:0;display:flex;align-items:center;flex-direction:column;gap:28px;padding:32px 0;color:#6b777d}.side .spacer{flex:1}.dashboard{background:white;border-radius:24px 0 0 0;flex:1;padding:48px;color:#42505b}.dashboard h1{font-size:30px}.dashboard .cards{display:flex;gap:20px}.dashboard .cards div{border:1px solid #e1e5e8;border-radius:16px;padding:24px;width:220px}.scrim{position:fixed;inset:0;background:#292d2f99;display:flex;align-items:center;justify-content:center;padding:16px 24px}.modal{width:min(1320px,100%);height:100%;max-height:calc(100dvh - 32px);background:#fff;border-radius:24px;padding:32px 40px 40px;display:flex;flex-direction:column;gap:24px;min-height:0;box-shadow:0 12px 40px #00000012}.header{display:flex;align-items:center;gap:20px;min-height:40px}.header h1{font-size:28px;line-height:1.2;margin:0;font-weight:600;flex:1}.iconbtn{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:white;color:#4b545b}.close{background:#f0f2f4;border-radius:50%;color:#202427}.close:hover,.iconbtn:hover,.trigger:hover{background:#eff1f3}.stage{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:24px;border:1px solid #b9a6de;border-radius:8px;background:linear-gradient(145deg,#eeedf9,#ede8f8);position:relative}.placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#8b6bc3;font-size:16px;pointer-events:none}.stage.has-messages{background:white;border-color:transparent;padding:4px 0 16px;gap:22px}.stage.has-messages .placeholder{display:none}.message{max-width:85%;padding:16px;border-radius:24px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;flex-shrink:0}.message.user{align-self:flex-end;background:#f0f2f5;border-bottom-right-radius:4px}.message.bot{align-self:flex-start;background:transparent;border-radius:0;padding:0;width:100%;max-width:100%;line-height:1.55}.assistant-turn{align-self:flex-start;width:min(100%,880px);display:flex;flex-direction:column;gap:12px;flex-shrink:0}.activity{margin:0;max-width:100%;color:#69736f;font-size:14px}.activity summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;width:fit-content;max-width:100%;min-height:26px;line-height:20px;user-select:none}.activity summary::-webkit-details-marker{display:none}.activity-mark{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0}.activity-label{min-width:0;overflow-wrap:anywhere}.activity-chevron{color:#939b99;transition:transform .18s}.activity[open] .activity-chevron{transform:rotate(180deg)}.activity.running .activity-label{color:#687772;background:linear-gradient(105deg,#687772 15%,#687772 36%,#14996e 46%,#25c48c 50%,#14996e 54%,#687772 64%,#687772 85%);background-size:260% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:green-wave 2.1s linear infinite}@keyframes green-wave{from{background-position:100% 0}to{background-position:0 0}}.activity-steps{list-style:none;margin:6px 0 3px 8px;padding:0 0 0 16px;border-left:1px solid #e1e6e3;display:grid;gap:12px;font-size:13px;color:#606b66}.activity-steps li{position:relative;line-height:1.45}.activity-steps li::before{content:'';position:absolute;left:-20px;top:6px;width:7px;height:7px;border-radius:50%;background:#cbd5d0;box-shadow:0 0 0 3px white}.activity-steps li.current::before{background:#26bd8b}.activity-steps li.current{color:#198060}.answer-title{font-size:18px;font-weight:600;line-height:1.4;margin:0 0 10px}.answer-text{margin:0 0 12px}.answer-list{margin:0 0 12px;padding-left:22px;display:grid;gap:7px}.answer-note{font-size:13px;color:#727b78;margin:12px 0 0}@media(prefers-reduced-motion:reduce){.activity.running .activity-label{animation:none;background:none;-webkit-text-fill-color:currentColor;color:#198060}}.meta{display:block;font-size:12px;color:#6b7479;margin-bottom:5px}.composer{flex-shrink:0;position:relative;border:4px solid transparent;background:linear-gradient(white,white) padding-box,linear-gradient(140deg,#2bd5a6,#31d28b) border-box;border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:12px}.composer textarea{border:0;outline:none!important;resize:none;width:100%;min-height:38px;max-height:190px;padding:7px 8px 0;font-size:18px;line-height:25px;background:white;color:#202427}.composer textarea::placeholder{color:#93999e}.toolbar{display:flex;gap:8px;align-items:flex-start;min-height:40px;flex-wrap:nowrap}.toolbar>.iconbtn{flex:0 0 auto;align-self:flex-start}.attach,.trigger,.chip{border:1px solid #e0e3e7;box-shadow:0 1px 2px #1c273008}.attach{color:#536068}.trigger{display:inline-flex;align-items:center;gap:7px;padding:0 10px;height:40px;border-radius:14px;background:white;font-size:14px;font-weight:600;white-space:nowrap}.trigger .chev{margin-left:3px}.skills{position:relative;display:flex;align-items:flex-start;align-content:flex-start;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 0}.skill-selection{display:inline-flex;align-items:center;gap:8px;max-width:100%;flex-shrink:0}.skill-selection[hidden]{display:none}.chip{height:40px;display:inline-flex;align-items:center;gap:7px;border-radius:24px;padding:0 10px 0 7px;font-size:14px;color:#586169;background:white}.chip button{border:0;background:none;color:#59616a;padding:3px;border-radius:50%}.chip button:hover{background:#eaeef0}.slash{color:#6b7479}.send{background:linear-gradient(135deg,#29cfa6,#35d28b);color:white;box-shadow:0 2px 6px #16ac8530}.send:hover{background:#21bf91}.send:disabled{opacity:.55}.menu{position:absolute;bottom:calc(100% + 6px);left:0;min-width:230px;padding:8px;border-radius:16px;background:white;border:1px solid #eef0f2;box-shadow:0 5px 18px #20252c20;z-index:5;display:grid;gap:2px}.menu[hidden],.chip[hidden],.slash[hidden],.files[hidden],.scrim[hidden]{display:none}.menu button{border:0;background:transparent;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;text-align:left;font-size:16px;white-space:nowrap}.menu button.active,.menu button:hover{background:#f0f2f4}.skill-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:white;flex-shrink:0}.skill-icon svg{width:15px;height:15px}.chip .skill-icon{width:24px;height:24px}.empty{padding:10px;font-size:14px;color:#7a8288}.files{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px}.file{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #e1e5e7;border-radius:10px;font-size:13px;overflow-wrap:anywhere}.file button{background:transparent;border:0}.reopen{position:fixed;right:28px;bottom:28px;border:0;border-radius:16px;background:#25c895;color:white;padding:14px 20px;font-weight:600}.reopen[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:720px){.scrim{padding:8px}.modal{height:100%;max-height:calc(100dvh - 16px);padding:16px;gap:16px;border-radius:20px}.header h1{font-size:22px}.composer{padding:8px;gap:8px}.composer textarea{font-size:16px}.toolbar{gap:6px}.skills{gap:5px}.stage{padding:12px}.message{max-width:95%}.side{width:56px}.dashboard{padding:20px}}@media(max-width:420px){.trigger{font-size:12px;padding:0 6px;gap:4px}.chip{font-size:12px;padding-right:5px}.iconbtn{width:36px;height:36px}.skill-selection{gap:5px}.trigger{max-width:100%;height:36px}.chip{height:36px}.menu{min-width:210px}.header{gap:12px}}
+.context-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: start;
+  max-width: 100%;
+}
+
+.context-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: #48415f;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: #eeebf8;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  cursor: pointer;
+}
+
+.context-actions .context-action {
+  flex: 0 0 auto;
+  width: max-content;
+}
+
+.context-actions-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.context-actions-list .context-action {
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+}
+
+.context-choice-card {
+  padding: 8px;
+  background: #f8f6fc;
+  border-radius: 20px;
+}
+
+.context-choice-option:has(input:checked) {
+  background: #e5def5;
+  border-color: #b1a2d2;
+}
+
+.context-choice-option input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0 2px;
+  accent-color: #6a54a2;
+  cursor: pointer;
+}
+
+.context-choice-confirm { margin-top: 8px; }
+
+.context-action-number {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  border-radius: 50%;
+  background: #fcfbfe;
+}
+
+.context-action:hover:not(:disabled) { background: #e5def5; }
+.context-action:focus-visible, .context-actions-sticky summary:focus-visible {
+  outline: 2px solid #6a54a2;
+  outline-offset: 2px;
+}
+.context-action:disabled { opacity: .48; cursor: default; }
+
+.context-actions-sticky {
+  position: relative;
+  flex-shrink: 0;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 16px;
+  color: var(--textBaseDefault);
+  background: var(--backgroundBasicDefault);
+  border: 1px solid var(--borderDefault);
+  border-radius: 24px;
+  box-shadow: 0 3px 12px #2a244116;
+  font-size: 13px;
+  animation: context-actions-enter 260ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.context-actions-sticky summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.context-actions-sticky summary::-webkit-details-marker { display: none; }
+
+.context-actions-sticky[data-can-skip="true"] :is(summary, .context-actions-label) {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding-inline-end: 36px;
+}
+
+.context-actions-skip {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--backgroundSecondaryDefault, #f0f2f5);
+  color: var(--iconBaseSecondary, #6d7682);
+  cursor: pointer;
+}
+
+.context-actions-skip:hover { background: var(--backgroundSecondaryActive, #e5e7eb); }
+.context-actions-skip:focus-visible { outline: 2px solid #6a54a2; outline-offset: 2px; }
+
+.context-actions-chevron {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  color: var(--iconBaseSecondary, #6d7682);
+  background: var(--backgroundSecondaryDefault, #f0f2f5);
+  border-radius: 50%;
+}
+
+.context-actions-chevron svg { transition: transform 160ms ease-out; }
+.context-actions-sticky details[open] .context-actions-chevron svg { transform: rotate(90deg); }
+
+.context-actions-sticky > .context-actions,
+.context-actions-sticky .context-choice-card {
+  margin-top: 16px;
+}
+
+.context-actions-sticky .context-actions-list {
+  max-height: min(35dvh, 244px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.context-actions-sticky .context-actions-list .context-action:focus-visible { outline-offset: -2px; }
+.context-actions-label { font-weight: 600; }
+.context-actions-sticky .context-actions:not(.context-actions-list) .context-action {
+  min-height: 34px;
+  padding: 5px 12px;
+}
+
+@keyframes context-actions-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .context-actions-sticky { animation: none; }
+  .context-actions-chevron svg { transition: none; }
+}
+
+
+.modal{--textBaseDefault:#202427;--backgroundBasicDefault:#fff;--borderDefault:#e3e7e8;--backgroundSecondaryDefault:#f0f2f5;--iconBaseSecondary:#6d7682}
+.demo-nav{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}.demo-nav select{font:13px Arial,sans-serif;color:#66706d;background:#fff;border:1px solid #e1e5e7;padding:8px 10px;border-radius:10px;max-width:230px}.demo-nav select:focus-visible{outline:2px solid #239d78;outline-offset:2px}.demo-nav button{background:#fff;border:1px solid #e1e5e7;border-radius:10px;height:34px;padding:0 10px;font-size:13px;white-space:nowrap}.demo-nav button:hover{background:#f3f5f4}
+.context-actions-inline{display:grid;gap:8px;width:fit-content;max-width:100%;margin-top:4px;white-space:normal}.context-choice-card{width:min(100%,520px)}.context-actions-inline .context-actions-list{width:100%}.inline-skip{border:0;background:none;color:#818991;font-size:12px;padding:3px 6px;justify-self:start;display:inline-flex;align-items:center;gap:4px}.inline-skip:hover{color:#544375}
+.sticky-anchor{position:relative;flex:0 0 0;height:0;z-index:4;margin-top:-24px;pointer-events:none}.sticky-anchor .context-actions-sticky{position:absolute;bottom:0;left:0;right:0;margin:0;pointer-events:auto}.sticky-anchor[hidden]{display:none}
+.embed-block{border:1px solid #e3e6e9;border-radius:16px;background:#fff;margin:16px 0;padding:16px;min-width:0;white-space:normal;overflow:hidden}.embed-header{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:14px}.embed-title{font-size:15px;line-height:1.4;font-weight:600;margin:0}.embed-subtitle{font-size:12px;color:#7a8388;margin:4px 0 0}.embed-action{display:flex;align-items:center;gap:6px;border:1px solid #e4e6e8;border-radius:9px;padding:6px 9px;background:#fff;color:#5a666e;font-size:12px;white-space:nowrap}.embed-action:hover{background:#f5f6f7}
+.table-scroll{overflow:auto;max-width:100%;border:1px solid #e8eaec;border-radius:10px}.data-table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px;white-space:normal}.data-table th,.data-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #e8eaec}.data-table th{background:#f5f6f8;font-size:13px;font-weight:600;color:#555d65}.data-table td.num{font-variant-numeric:tabular-nums}.data-table tr:last-child td{border-bottom:0}.data-table tbody tr:hover{background:#f9fafb}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible}.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#606970;margin:8px 0 0}.legend-item{display:flex;gap:6px;align-items:center}.legend-dot{width:10px;height:10px;border-radius:3px}.chart-area{position:relative;overflow-x:auto}.chart-area svg{min-width:350px}.chart-tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #e3e6e9;border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 12px #24292e18;z-index:2;white-space:nowrap}.chart-tip[hidden]{display:none}.chart-svg rect[tabindex]:focus-visible{outline:2px solid #6754a2;outline-offset:2px}
+@media(max-width:720px){.demo-nav{gap:4px}.demo-nav select{max-width:155px;font-size:12px;padding:7px}.demo-nav button{font-size:12px;padding:0 6px}.header{flex-wrap:wrap;gap:8px}.header h1{flex:1}.sticky-anchor{margin-top:-16px}.embed-block{padding:12px}.data-table th,.data-table td{padding:10px}.context-action{font-size:13px}.context-actions-sticky{max-height:45dvh;overflow:auto}}
+@media(max-width:480px){.demo-nav{order:4;flex:1 0 100%;margin-left:0}.demo-nav select{max-width:none;flex:1}.embed-header{flex-wrap:wrap}}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
@@ -48,9 +236,9 @@
 			d="M18.81 30.61C18.96 30.78 19.14 30.92 19.34 31.01C19.55 31.1 19.77 31.15 19.99 31.15C20.22 31.15 20.44 31.1 20.64 31.01C20.85 30.92 21.03 30.78 21.17 30.61C25.08 26.11 28.26 21.02 30.58 15.53C30.67 15.31 30.71 15.08 30.7 14.84C30.68 14.61 30.61 14.38 30.49 14.18C30.37 13.98 30.2 13.81 30 13.68C29.8 13.55 29.58 13.47 29.34 13.45C23.13 12.69 16.85 12.69 10.64 13.45C10.41 13.47 10.18 13.55 9.99 13.68C9.79 13.81 9.62 13.98 9.5 14.18C9.38 14.38 9.31 14.61 9.29 14.84C9.27 15.08 9.31 15.31 9.4 15.53C11.73 21.02 14.9 26.11 18.81 30.61Z"
 			fill="white"
 		/>
-	</svg><h1 id="title">Норм</h1><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
+	</svg><h1 id="title">Норм</h1><div class="demo-nav"><select id="demo-picker" aria-label="Демонстрационный сценарий"><option value="">Пустой чат</option><option value="conversation">Ответ с рассуждениями</option><option value="formats">Варианты выбора и действия</option><option value="rich">Таблица и график</option></select><button type="button" id="restart">Начать заново</button></div><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
 <section class="stage" id="stage" aria-label="Область диалога" aria-live="polite"><div class="placeholder">Placeholder</div></section>
-<form class="composer" id="composer"><div class="files" id="files" hidden></div><textarea id="prompt" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Спросите что угодно, или введите / для выбора навыков" aria-controls="skills-menu" aria-autocomplete="list"></textarea>
+<div class="sticky-anchor" id="sticky-anchor" hidden></div><form class="composer" id="composer"><div class="files" id="files" hidden></div><textarea id="prompt" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Спросите что угодно, или введите / для выбора навыков" aria-controls="skills-menu" aria-autocomplete="list"></textarea>
 <div class="toolbar"><input type="file" id="file-input" multiple hidden><button type="button" class="iconbtn attach" id="attach" aria-label="Прикрепить документ"></button><div class="skills" id="skills"><button type="button" class="trigger" id="trigger" aria-haspopup="listbox" aria-controls="skills-menu" aria-expanded="false"></button><span class="skill-selection" id="selection" hidden><span class="slash" id="slash">/</span><span class="chip" id="chip"></span></span><div class="menu" id="skills-menu" role="listbox" aria-label="Навыки ассистента" hidden></div></div><button type="submit" class="iconbtn send" id="send" aria-label="Отправить" disabled></button></div><span class="sr" id="status" aria-live="polite"></span></form></main></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -58,7 +246,7 @@ const icons={x:'<path d="m6 6 12 12M18 6 6 18"/>',spark:'<path d="M12 2c0 5.2 2.
 const icon=(name,size=22)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
 $('close').innerHTML=icon('x',20);$('attach').innerHTML=icon('file');$('send').innerHTML=icon('up');$('trigger').innerHTML=icon('spark',20)+'Навыки ассистента'+ '<span class="chev">'+icon('chev',16)+'</span>';
 const skills=[{id:'methodologist',title:'Методолог',color:'#2dcc91'},{id:'analyst',title:'Аналитик',color:'#3297eb'},{id:'risk-review',title:'Оценка рисков',color:'#a580e9'},{id:'createIncident',title:'Инцидент менеджер',color:'#f68d42'}];
-let selected=null,files=[],menuMode=null,range=null,active=0,visible=[],busy=false;
+let selected=null,files=[],menuMode=null,range=null,active=0,visible=[],busy=false,runGeneration=0,flow=null,stickyVisible=false;
 const prompt=$('prompt'),menu=$('skills-menu'),trigger=$('trigger'),chip=$('chip'),stage=$('stage');
 function skillIcon(s){return '<span class="skill-icon" style="background:'+s.color+'">'+icon('spark',15)+'</span>'}
 function renderChip(){$('selection').hidden=!selected;if(selected){chip.innerHTML=skillIcon(selected)+'<span>'+selected.title+'</span><button type="button" aria-label="Убрать навык">'+icon('x',15)+'</button>';chip.querySelector('button').onclick=()=>{selected=null;renderChip();prompt.focus();$('status').textContent='Навык убран'}}}
@@ -80,7 +268,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function scrollLatest(){stage.scrollTop=stage.scrollHeight}
 function appendText(parent,tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=text;parent.append(el);return el}
 async function respond(request,skill){
- busy=true;sync();stage.classList.add('has-messages');
+ const generation=runGeneration;busy=true;sync();stage.classList.add('has-messages');
  const turn=document.createElement('section');turn.className='assistant-turn';turn.setAttribute('aria-label','Ответ Норма');stage.append(turn);
  const trace=document.createElement('details');trace.className='activity running';turn.append(trace);
  const summary=document.createElement('summary');summary.innerHTML='<span class="activity-mark">'+activityLogo()+'</span><span class="activity-label" role="status"></span><span class="activity-chevron">'+icon('chev',14)+'</span>';trace.append(summary);
@@ -88,7 +276,7 @@ async function respond(request,skill){
  trace.addEventListener('toggle',()=>{if(trace.open&&stage.scrollHeight-stage.scrollTop-stage.clientHeight<140)scrollLatest()});
  const lego=/lego|лего/i.test(request);
  const steps=lego?[['Анализирую запрос','Определение объекта и границ анализа'],['Изучаю возможные риски','Группировка потенциальных операционных рисков'],['Формирую ответ','Подготовка предварительных выводов']]:[['Анализирую запрос','Определение цели запроса'],[skill?'Подключаю навык «'+skill.title+'»':'Определяю подходящий способ работы',skill?'Демонстрация выбранного навыка':'Подбор подхода к задаче'],['Формирую ответ','Подготовка демонстрационного результата']];
- for(const [status,detail] of steps){list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));label.textContent=status;appendText(list,'li','current',detail);scrollLatest();await wait(1900)}
+ for(const [status,detail] of steps){list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));label.textContent=status;appendText(list,'li','current',detail);scrollLatest();await wait(1900);if(generation!==runGeneration)return}
  list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));trace.classList.remove('running');label.textContent='Ход работы · 3 шага';
  const answer=document.createElement('div');answer.className='message bot';turn.append(answer);
  if(lego){
@@ -101,7 +289,49 @@ async function respond(request,skill){
  appendText(answer,'p','answer-note','Демонстрационный ответ · без обращения к реальным источникам');
  busy=false;sync();scrollLatest()
 }
-$('composer').onsubmit=e=>{e.preventDefault();if($('send').disabled||busy)return;const s=selected;const content=[prompt.value.trim(),...files.map(f=>'📎 '+f.name)].filter(Boolean).join('\n');msg('user',content,s?'Навык: '+s.title:'');prompt.value='';files=[];selected=null;closeMenu();renderChip();renderFiles();prompt.focus();respond(content,s)};
+
+const formatOptions=["Краткая сводка для команды","Подробный разбор с описанием рисков и рекомендациями","Справка для руководителя с выводами и следующими шагами"],sectionOptions=["Главные риски и возможные последствия","Инциденты и их причины","Меры контроля и план действий"],actionOptions=["Показать пример","Изменить состав","Закончить"],formatHistory=["Когда будет следующая встреча по рискам?","Встреча запланирована на четверг. На ней разберут события квартала и меры, по которым нужно принять решение.","Кто будет участвовать?","Команды платежей и закупок, а также специалисты по работе с подрядчиками.","Подготовь материалы так, чтобы все успели ознакомиться до встречи.","Соберу одну сводку для участников. Сначала уточним, какие процессы и события включить.","Нужно собрать сводку по операционным рискам за квартал.","Какие процессы включить? В последней сводке были платежи, поставки и работа с подрядчиками.","Да, оставь те же три процесса. Добавь события, которые повлияли на сроки.","В платежах был один сбой: часть операций прошла с задержкой. По поставкам были переносы сроков, связанные с подрядчиками.","Уточни, что уже сделали по сбою в платежах.","Команда восстановила обработку и добавила уведомление о росте очереди. Следующий шаг — проверить уведомление на тестовом сбое.","А по поставкам какие следующие шаги?","Ответственные сверят сроки по открытым заказам и согласуют, когда предупреждать команды о возможном переносе.","Хорошо. Собери это в одну сводку для встречи."];
+const labels={format:'В каком формате подготовить сводку?',sections:'Какие разделы включить в сводку?',actions:'Что сделать со сводкой?'};
+const desc=['Сбой обработки платежей может повлиять на сроки операций.','Часть операций задержалась. Команда восстановила обработку и изучает причину роста очереди.','Проверить оповещение о росте очереди и согласовать порядок предупреждения о переносах поставок.'];
+const sticky=$('sticky-anchor');
+function assistantText(text){stage.classList.add('has-messages');const turn=document.createElement('section');turn.className='assistant-turn';stage.append(turn);const body=appendText(turn,'div','message bot',text);return body}
+function btn(label,fn,cls='context-action'){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.onclick=fn;return b}
+function clearPrompt(){if(flow?.inline)flow.inline.remove();if(flow)flow.inline=null;sticky.replaceChildren();sticky.hidden=true;stickyVisible=false}
+function makePrompt(stageName,text,example=false){clearPrompt();flow.stage=stageName;flow.skipped=false;const body=assistantText(text||labels[stageName]);if(example){body.replaceChildren();appendText(body,'h2','answer-title',formatOptions[flow.format]);for(const i of flow.sections){const p=appendText(body,'p','answer-text','');appendText(p,'strong','',sectionOptions[i]+'. ');p.append(document.createTextNode(desc[i]))}appendText(body,'p','answer-text',labels.actions)}const inline=document.createElement('div');inline.className='context-actions-inline';body.append(inline);flow.inline=inline;flow.prompt=body;renderChoices(inline,false);scrollLatest();updateSticky()}
+function controls(target,mode){const multi=flow.stage==='sections',options=flow.stage==='format'?formatOptions:multi?sectionOptions:actionOptions;
+ const group=document.createElement('div');group.className='context-actions'+(flow.stage==='actions'?'':' context-actions-list');group.setAttribute('role','group');group.setAttribute('aria-label',labels[flow.stage]);
+ let confirm;
+ const refreshChecks=()=>{document.querySelectorAll('[data-section-index]').forEach(x=>{x.checked=flow.sections.includes(Number(x.dataset.sectionIndex))});document.querySelectorAll('[data-confirm-sections]').forEach(x=>x.disabled=!flow.sections.length)};
+ options.forEach((v,i)=>{if(multi){const row=document.createElement('label');row.className='context-action context-choice-option';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.sectionIndex=i;cb.checked=flow.sections.includes(i);cb.onchange=()=>{flow.sections=cb.checked?[...new Set([...flow.sections,i])]:flow.sections.filter(x=>x!==i);refreshChecks()};row.append(cb);appendText(row,'span','',v);group.append(row)}else{const b=btn('',()=>chooseFormatAction(i));if(flow.stage==='format')appendText(b,'span','context-action-number',String(i+1));appendText(b,'span','',v);group.append(b)}});
+ if(flow.stage==='actions'){target.append(group)}else{const card=document.createElement('div');card.className='context-choice-card';card.append(group);if(multi){confirm=btn('Подтвердить выбор',confirmSections,'context-action context-choice-confirm');confirm.dataset.confirmSections='1';confirm.disabled=!flow.sections.length;card.append(confirm)}target.append(card)}
+}
+function renderChoices(target,isSticky){target.replaceChildren();if(!flow||flow.skipped||flow.stage==='done')return;
+ if(isSticky){const panel=document.createElement('div');panel.className='context-actions-sticky';panel.dataset.canSkip='true';if(flow.stage==='actions'){appendText(panel,'div','context-actions-label',labels[flow.stage]);controls(panel,'sticky')}else{const details=document.createElement('details');const sum=document.createElement('summary');sum.innerHTML='<span class="context-actions-chevron">'+icon('chev',14)+'</span>';sum.append(document.createTextNode(labels[flow.stage]));details.append(sum);controls(details,'sticky');panel.append(details)}const skip=btn('',skipQuestion,'context-actions-skip');skip.innerHTML=icon('x',15);skip.setAttribute('aria-label','Пропустить вопрос');panel.append(skip);target.append(panel)}
+ else{controls(target,'inline');const skip=btn('Пропустить вопрос',skipQuestion,'inline-skip');skip.setAttribute('aria-label','Пропустить вопрос');target.append(skip)}
+}
+function updateSticky(){const show=Boolean(flow?.inline&&flow.prompt&&!flow.skipped&&flow.stage!=='done'&&flow.prompt.getBoundingClientRect().bottom<=stage.getBoundingClientRect().top+1);if(show===stickyVisible)return;stickyVisible=show;sticky.hidden=!show;if(show)renderChoices(sticky,true);else sticky.replaceChildren()}
+stage.addEventListener('scroll',updateSticky,{passive:true});window.addEventListener('resize',updateSticky);
+function skipQuestion(){clearPrompt();flow.skipped=true;prompt.focus();$('status').textContent='Вопрос пропущен. Для продолжения напишите «Вернуться к сводке».'}
+function chooseFormatAction(i){if(!flow||flow.skipped)return;if(flow.stage==='format'){flow.format=i;msg('user',formatOptions[i]);makePrompt('sections',labels.sections+' Можно отметить несколько.')}else if(flow.stage==='actions'){msg('user',actionOptions[i]);if(i===0)makePrompt('actions','',true);else if(i===1)makePrompt('sections',labels.sections+' Ранее выбранные разделы отмечены.');else{clearPrompt();flow.stage='done';assistantText('Готово. Состав сводки согласован.');scrollLatest()}}}
+function confirmSections(){if(!flow?.sections.length)return;flow.sections.sort((a,b)=>a-b);msg('user',flow.sections.map(i=>sectionOptions[i]).join(', '));makePrompt('actions','Состав сводки для встречи готов. Что сделать дальше?')}
+function startFormats(withHistory=false){flow={stage:'format',format:0,sections:[],skipped:false};if(withHistory)formatHistory.forEach((t,i)=>i%2===0?msg('user',t):assistantText(t));makePrompt('format','Собрал данные по платежам, поставкам и подрядчикам. '+labels.format)}
+const normalize=t=>t.trim().toLocaleLowerCase('ru-RU');function indexOfOption(options,t){return options.findIndex((v,i)=>normalize(v)===normalize(t)||String(i+1)===t.trim())}
+function routeFlow(text){if(!flow)return false;if(flow.skipped){if(/^(?:вернуться|вернёмся|вернемся|вернись) к сводке[.!?]?$/iu.test(text.trim())){msg('user',text);makePrompt(flow.stage);return true}return false}if(flow.stage==='format'){const i=indexOfOption(formatOptions,text);if(i>=0){chooseFormatAction(i);return true}}if(flow.stage==='sections'){const a=text.split(/[,;\n]/).map(t=>indexOfOption(sectionOptions,t));if(a.length&&a.every(i=>i>=0)){flow.sections=[...new Set(a)];confirmSections();return true}}if(flow.stage==='actions'){const i=actionOptions.findIndex(t=>normalize(t)===normalize(text));if(i>=0){chooseFormatAction(i);return true}}if(flow.stage==='done')return false;msg('user',text);assistantText(flow.stage==='format'?'Укажите название или номер формата. Варианты доступны в списке.':flow.stage==='sections'?'Укажите названия разделов через запятую или отметьте их в списке.':'Доступны «Показать пример», «Изменить состав» и «Закончить».');scrollLatest();updateSticky();return true}
+const lossRows=[['Январь',410,415],['Февраль',400,810],['Март',210,180],['Апрель',190,490]],lossColors=['#a0d7f3','#d5bbff'];
+function exportLosses(){const rows=[['Месяц','Прямые потери (тыс. ₽)','Косвенные потери (тыс. ₽)'],...lossRows];const blob=new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Потери по месяцам.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function embed(parent,title,sub,action){const card=document.createElement('section');card.className='embed-block';const header=document.createElement('div');header.className='embed-header';const left=document.createElement('div');appendText(left,'h3','embed-title',title);appendText(left,'p','embed-subtitle',sub);header.append(left);if(action)header.append(action);card.append(header);parent.append(card);return card}
+function lossTable(parent){const card=embed(parent,'Потери по месяцам','Демонстрационные данные · тыс. ₽',btn('Скачать CSV',exportLosses,'embed-action'));const wrap=document.createElement('div');wrap.className='table-scroll';card.append(wrap);const table=document.createElement('table');table.className='data-table';table.innerHTML='<thead><tr><th scope="col">Месяц</th><th scope="col">Прямые потери</th><th scope="col">Косвенные потери</th></tr></thead><tbody></tbody>';for(const row of lossRows){const tr=document.createElement('tr');row.forEach((v,i)=>appendText(tr,'td',i?'num':'',String(v)));table.tBodies[0].append(tr)}wrap.append(table)}
+function lossChart(parent){const card=embed(parent,'Динамика потерь','Прямые и косвенные потери · тыс. ₽');const area=document.createElement('div');area.className='chart-area';card.append(area);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 620 258');svg.setAttribute('class','chart-svg');svg.setAttribute('aria-label','Столбчатый график потерь по месяцам');svg.setAttribute('role','img');area.append(svg);
+ const shape=(tag,attrs,text)=>{const node=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));if(text!==undefined)node.textContent=text;svg.append(node);return node};
+ const base=220,scale=195/1000;for(let v=0;v<=1000;v+=250){const y=base-v*scale;shape('line',{x1:48,x2:610,y1:y,y2:y,stroke:'#e8ebee'});shape('text',{x:38,y:y+4,'text-anchor':'end',fill:'#79828a','font-size':11},String(v))}
+ const tip=document.createElement('div');tip.className='chart-tip';tip.hidden=true;area.append(tip);
+ lossRows.forEach((row,i)=>{const center=115+i*140;shape('text',{x:center,y:242,'text-anchor':'middle',fill:'#6a7279','font-size':12},row[0]);row.slice(1).forEach((value,j)=>{const x=center-31+j*34,y=base-value*scale;const rect=shape('rect',{x,y,width:28,height:value*scale,rx:4,fill:lossColors[j],tabindex:0,'aria-label':row[0]+', '+['Прямые','Косвенные'][j]+': '+value+' тыс. ₽'});const title=document.createElementNS('http://www.w3.org/2000/svg','title');title.textContent=row[0]+': '+value+' тыс. ₽';rect.append(title);const show=()=>{tip.textContent=row[0]+' · '+['Прямые','Косвенные'][j]+': '+value+' тыс. ₽';tip.hidden=false;const r=rect.getBoundingClientRect(),a=area.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(area.clientWidth-tip.offsetWidth,r.left-a.left+area.scrollLeft-15))+'px';tip.style.top=Math.max(0,r.top-a.top-tip.offsetHeight-5)+'px'};rect.onmouseenter=show;rect.onfocus=show;rect.onmouseleave=rect.onblur=()=>tip.hidden=true})});
+ const legend=document.createElement('div');legend.className='chart-legend';['Прямые','Косвенные'].forEach((name,i)=>{const item=document.createElement('span');item.className='legend-item';const dot=document.createElement('i');dot.className='legend-dot';dot.style.background=lossColors[i];item.append(dot,document.createTextNode(name));legend.append(item)});card.append(legend)}
+function showRich(){const body=assistantText('');appendText(body,'p','answer-text','Вот потери по месяцам, в тыс. ₽.');lossTable(body);lossChart(body);appendText(body,'p','answer-text','Самые высокие совокупные потери — в феврале. Рекомендую проверить причины отклонения и действующие контроли.');appendText(body,'p','answer-note','Демонстрационные данные · таблица и график используют один набор значений.');scrollLatest()}
+function resetDemo(){runGeneration++;busy=false;clearPrompt();flow=null;stage.querySelectorAll('.message,.assistant-turn').forEach(e=>e.remove());stage.classList.remove('has-messages');prompt.value='';selected=null;files=[];closeMenu();renderChip();renderFiles();scrollLatest()}
+function startDemo(name){resetDemo();if(name==='conversation'){prompt.value='Проанализируй операционные риски для компании LEGO';selected=skills[2];renderChip();sync();$('composer').requestSubmit()}else if(name==='formats'){startFormats(true)}else if(name==='rich'){msg('user','Покажи потери по месяцам: таблицу, график и краткий отчёт.');showRich()}else prompt.focus()}
+$('demo-picker').onchange=e=>{const name=e.target.value;const url=new URL(location.href);if(name)url.searchParams.set('demo',name);else url.searchParams.delete('demo');history.replaceState(null,'',url);startDemo(name)};$('restart').onclick=()=>startDemo($('demo-picker').value);
+$('composer').onsubmit=e=>{e.preventDefault();if($('send').disabled||busy)return;const skill=selected;const content=[prompt.value.trim(),...files.map(f=>'📎 '+f.name)].filter(Boolean).join('\n');prompt.value='';files=[];selected=null;closeMenu();renderChip();renderFiles();prompt.focus();if(routeFlow(content))return;msg('user',content,skill?'Навык: '+skill.title:'');if(/сводк[ауи]|варианты выбора/i.test(content)&&!flow?.skipped){startFormats();return}if(/потер[иья]|график|таблиц/i.test(content)){showRich();return}respond(content,skill)};
 $('close').onclick=()=>{closeMenu();$('scrim').hidden=true;$('reopen').hidden=false;$('reopen').focus()};$('reopen').onclick=()=>{$('scrim').hidden=false;$('reopen').hidden=true;prompt.focus()};sync();
-if(new URLSearchParams(location.search).get('demo')==='conversation'){prompt.value='Проанализируй операционные риски для компании LEGO';selected=skills[2];renderChip();sync();$('composer').requestSubmit()}
+const initialDemo=new URLSearchParams(location.search).get('demo')||'';$('demo-picker').value=['conversation','formats','rich'].includes(initialDemo)?initialDemo:'';startDemo($('demo-picker').value);
 </script></body></html>
