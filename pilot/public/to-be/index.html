@@ -229,8 +229,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 @media(max-width:420px){.embed-tools{justify-content:flex-start}.embed-tools .embed-action{font-size:11px}}
 
 /* Recommendations are advisory, independent of selection and enabled state. */
-.context-choice-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1}
-.context-recommendation{display:inline-flex;align-items:center;min-height:20px;padding:2px 6px;border-radius:5px;background:#dedde5;color:#65616e;font-size:11px;font-weight:400;line-height:16px;white-space:nowrap}
+.context-actions-list .context-action{align-items:flex-start}.context-choice-copy{display:flex;flex-flow:row wrap;align-items:center;gap:4px 8px;min-width:0;flex:1;line-height:22px}.context-choice-text{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}.context-actions-list .context-choice-option input{margin-block:2px 0}
+.context-recommendation{display:inline-flex;align-items:center;flex:0 0 auto;height:20px;padding:2px 8px;border-radius:999px;background:#e1e2e5;color:#000;font-size:11px;font-weight:400;line-height:16px;white-space:nowrap}
 .context-action.is-recommended{background:#dff5e9;color:#217a51}
 .context-action.is-recommended:hover:not(:disabled){background:#c9eedb}
 .context-action.is-recommended:active:not(:disabled){background:#b8e7ce}
@@ -402,7 +402,7 @@ function controls(target,mode){const multi=flow.stage==='sections',options=flow.
  const group=document.createElement('div');group.className='context-actions'+(flow.stage==='actions'?'':' context-actions-list');group.setAttribute('role','group');group.setAttribute('aria-label',labels[flow.stage]);
  let confirm;
  const refreshChecks=()=>{document.querySelectorAll('[data-section-index]').forEach(x=>{x.checked=flow.sections.includes(Number(x.dataset.sectionIndex))});document.querySelectorAll('[data-confirm-sections]').forEach(x=>x.disabled=!flow.sections.length)};
- const addChoiceCopy=(root,text,recommended)=>{const copy=document.createElement('span');copy.className='context-choice-copy';if(recommended)appendText(copy,'span','context-recommendation','Рекомендую');appendText(copy,'span','',text);root.append(copy)};
+ const addChoiceCopy=(root,text,recommended)=>{const copy=document.createElement('span');copy.className='context-choice-copy';appendText(copy,'span','context-choice-text',text);if(recommended)appendText(copy,'span','context-recommendation','Рекомендую');root.append(copy)};
  options.forEach((v,i)=>{const recommended=flow.recommended?.includes(i)===true;if(multi){const row=document.createElement('label');row.className='context-action context-choice-option';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.sectionIndex=i;cb.checked=flow.sections.includes(i);cb.onchange=()=>{flow.sections=cb.checked?[...new Set([...flow.sections,i])]:flow.sections.filter(x=>x!==i);refreshChecks()};row.append(cb);addChoiceCopy(row,v,recommended);group.append(row)}else{const b=btn('',()=>chooseFormatAction(i));if(flow.stage==='format'){appendText(b,'span','context-action-number',String(i+1));addChoiceCopy(b,v,recommended)}else{appendText(b,'span','',v);if(recommended){b.classList.add('is-recommended');b.setAttribute('aria-label',v+' — рекомендуемое действие')}}group.append(b)}});
  if(flow.stage==='actions'){target.append(group)}else{const card=document.createElement('div');card.className='context-choice-card';card.append(group);if(multi){confirm=btn('Подтвердить выбор',confirmSections,'context-action context-choice-confirm');confirm.dataset.confirmSections='1';confirm.disabled=!flow.sections.length;card.append(confirm)}target.append(card)}
 }
