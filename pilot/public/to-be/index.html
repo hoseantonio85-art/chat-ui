@@ -330,6 +330,51 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 @media(prefers-reduced-motion:reduce){
   .modal[data-composer-style="glow"] .composer::before{animation:none;transition:none;background-position:50% 50%;transform:none}
 }
+
+/* A single travelling light mask covers the outline, original icon, label and chevron.
+   No layout changes; the normal gray button remains underneath throughout the cycle. */
+.toolbar .trigger{position:relative}
+.trigger-label{flex:0 0 auto;white-space:nowrap}
+.skill-sweep{display:none;pointer-events:none}
+@supports ((mask-image:linear-gradient(black,transparent)) or (-webkit-mask-image:linear-gradient(black,transparent))){
+  .toolbar .trigger>.skill-sweep{
+    position:absolute;inset:-1px;display:flex;align-items:center;justify-content:inherit;
+    gap:inherit;padding:inherit;border:1px solid transparent;border-radius:inherit;
+    color:#7959d6;overflow:hidden;pointer-events:none;user-select:none;
+    -webkit-mask-image:linear-gradient(108deg,transparent 36%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.65) 45%,#000 50%,rgba(0,0,0,.8) 54%,rgba(0,0,0,.15) 60%,transparent 65%);
+    mask-image:linear-gradient(108deg,transparent 36%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.65) 45%,#000 50%,rgba(0,0,0,.8) 54%,rgba(0,0,0,.15) 60%,transparent 65%);
+    -webkit-mask-size:320% 100%;mask-size:320% 100%;
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    -webkit-mask-position:100% 50%;mask-position:100% 50%;
+    opacity:0;
+    animation:skill-light-pass 15s linear infinite;
+  }
+  .skill-sweep::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+    background:linear-gradient(108deg,#5275e9 0%,#8170ef 34%,#a56be6 62%,#6479ed 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;
+    pointer-events:none;
+  }
+  .toolbar .trigger>.skill-sweep>svg{width:24px;height:24px;flex:0 0 24px;color:#6574e7}
+  .skill-sweep .trigger-label{
+    color:#7959d6;
+    background:linear-gradient(105deg,#536fe0 0%,#7b58d5 45%,#9056d5 72%,#616ee0 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .skill-sweep .chev{color:#7771df}
+  .toolbar .trigger[aria-expanded="true"]>.skill-sweep{visibility:hidden}
+}
+@keyframes skill-light-pass{
+  0%,7%{opacity:0;-webkit-mask-position:100% 50%;mask-position:100% 50%}
+  9%{opacity:1}
+  7%{animation-timing-function:cubic-bezier(.32,.08,.28,1)}
+  22%{opacity:1;-webkit-mask-position:0% 50%;mask-position:0% 50%}
+  24%,100%{opacity:0;-webkit-mask-position:0% 50%;mask-position:0% 50%}
+}
+@media(prefers-reduced-motion:reduce){.toolbar .trigger>.skill-sweep{display:none;animation:none}}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
@@ -387,7 +432,11 @@ const icons={x:'<path d="m6 6 12 12M18 6 6 18"/>',spark:'<path d="M12 2c0 5.2 2.
 const sourceSpark="M12.3333 2C12.0476 2.77213 11.4388 3.38092 10.6667 3.66667C11.4388 3.95242 12.0476 4.5612 12.3333 5.33333C12.6191 4.5612 13.2279 3.95242 14 3.66667C13.2279 3.38092 12.6191 2.77213 12.3333 2ZM7.76862 2.70811C7.57698 2.77903 7.4457 2.91031 7.37477 3.10195C7.28033 3.35716 7.17225 3.60551 7.05056 3.84699C6.9376 4.07113 6.8129 4.28935 6.67647 4.50166C6.53907 4.71548 6.39127 4.92096 6.23308 5.1181C6.06861 5.32307 5.8929 5.51903 5.70597 5.70596C5.51907 5.89286 5.32316 6.06853 5.11824 6.23297C4.9211 6.39116 4.71548 6.53907 4.50166 6.67647C4.28938 6.81289 4.07118 6.93757 3.84707 7.05052C3.60558 7.17222 3.35717 7.28032 3.10195 7.37477C2.89354 7.4519 2.75652 7.56185 2.69088 7.70462C2.62524 7.84739 2.63098 8.02297 2.70811 8.23138C2.77903 8.42302 2.91031 8.5543 3.10195 8.62523C3.35712 8.71966 3.60542 8.82771 3.84687 8.94938C4.07099 9.06233 4.28937 9.18711 4.50166 9.32353C4.93779 9.60379 5.33922 9.9273 5.70597 10.294C6.0727 10.6608 6.39621 11.0622 6.67647 11.4983C6.8129 11.7106 6.9376 11.9289 7.05055 12.153C7.17223 12.3944 7.28034 12.6429 7.37477 12.8981C7.52903 13.3149 7.81457 13.4461 8.23138 13.2919C8.42302 13.221 8.5543 13.0897 8.62523 12.8981C8.80734 12.406 9.04011 11.9394 9.32353 11.4983C9.60379 11.0622 9.9273 10.6608 10.294 10.294C10.6608 9.9273 11.0622 9.60379 11.4983 9.32353C11.7107 9.18708 11.9289 9.06238 12.1531 8.94941C12.3945 8.82773 12.6429 8.71966 12.898 8.62523C13.3149 8.47097 13.4461 8.18543 13.2919 7.76862C13.221 7.57698 13.0897 7.4457 12.898 7.37477C12.6429 7.28033 12.3945 7.17227 12.1531 7.05058C11.9289 6.93762 11.7107 6.81291 11.4983 6.67647C11.0622 6.39621 10.6608 6.0727 10.294 5.70596C9.92729 5.33922 9.60379 4.93779 9.32353 4.50166C9.1872 4.28951 9.06259 4.07145 8.94969 3.84749C8.82803 3.60605 8.71965 3.35711 8.62523 3.10195C8.47097 2.68513 8.18544 2.55385 7.76862 2.70811ZM8 4.89233C7.93532 5.00369 7.86805 5.11373 7.79817 5.22248C7.63493 5.4765 7.4593 5.72058 7.2713 5.95473C7.07701 6.19669 6.86951 6.42804 6.64877 6.64877C6.42809 6.86946 6.19679 7.07692 5.95488 7.27117C5.72072 7.4592 5.47653 7.63491 5.22248 7.79817C5.11374 7.86804 5.00369 7.93532 4.89233 8C5.00368 8.06468 5.11373 8.13195 5.22248 8.20183C5.73902 8.53377 6.21445 8.9169 6.64877 9.35123C6.86948 9.57194 7.07698 9.80326 7.27125 10.0452C7.45926 10.2794 7.63491 10.5235 7.79817 10.7775C7.86805 10.8863 7.93532 10.9963 8 11.1077C8.06468 10.9963 8.13196 10.8863 8.20183 10.7775C8.53377 10.261 8.9169 9.78555 9.35123 9.35123C9.78555 8.9169 10.261 8.53377 10.7775 8.20183C10.8863 8.13196 10.9963 8.06468 11.1077 8C10.9963 7.93532 10.8863 7.86804 10.7775 7.79817C10.261 7.46623 9.78555 7.0831 9.35123 6.64877C8.9169 6.21445 8.53377 5.73902 8.20183 5.22248C8.13196 5.11374 8.06468 5.00369 8 4.89233ZM2 12.3333C2.77213 12.0476 3.38092 11.4388 3.66667 10.6667C3.95242 11.4388 4.5612 12.0476 5.33333 12.3333C4.5612 12.6191 3.95242 13.2279 3.66667 14C3.38092 13.2279 2.77213 12.6191 2 12.3333Z",sourceFile="M12 5L12 8C12 8.14268 12.0146 8.28226 12.0437 8.41871C12.0699 8.54125 12.1079 8.66128 12.1576 8.7788C12.2066 8.8948 12.2654 9.00432 12.334 9.10736C12.4069 9.21698 12.4908 9.31926 12.5858 9.41421C12.6807 9.50917 12.783 9.59311 12.8927 9.66603C12.9957 9.73456 13.1052 9.79336 13.2212 9.84242C13.3387 9.89212 13.4588 9.93008 13.5813 9.95627C13.7178 9.98542 13.8573 10 14 10L17 10L17 13C17 13.56 17.44 14 18 14C18.56 14 19 13.56 19 13L19 8.82843C19 8.6295 18.9809 8.43386 18.9428 8.24251C18.9047 8.05135 18.8477 7.86397 18.7716 7.68038C18.6955 7.49667 18.6032 7.32347 18.4948 7.16131C18.3864 6.99913 18.2619 6.84773 18.1213 6.70711L15.2929 3.87868C15.1522 3.73803 15.0008 3.61348 14.8386 3.5051C14.6764 3.39672 14.5034 3.30448 14.3196 3.22836C14.1359 3.15225 13.9483 3.09515 13.7569 3.05709C13.5656 3.01904 13.3705 3 13.1716 3L8 3C7.78224 3 7.56938 3.0226 7.36144 3.06779C7.18127 3.10695 7.00476 3.16308 6.83196 3.23617C6.65983 3.30897 6.49718 3.3961 6.34403 3.49755C6.17773 3.6077 6.02261 3.73475 5.87868 3.87868C5.73475 4.02261 5.6077 4.17773 5.49755 4.34403C5.3961 4.49718 5.30897 4.65983 5.23617 4.83196C5.16308 5.00476 5.10694 5.18131 5.06778 5.36149C5.02259 5.56942 5 5.78225 5 6L5 18C5 18.2178 5.02261 18.4307 5.06781 18.6387C5.10697 18.8188 5.16309 18.9953 5.23617 19.168C5.30897 19.3402 5.39611 19.5028 5.49755 19.656C5.60771 19.8223 5.73475 19.9774 5.87868 20.1213C6.02263 20.2653 6.17776 20.3923 6.34408 20.5025C6.49722 20.6039 6.65985 20.691 6.83196 20.7638C7.00475 20.8369 7.18149 20.8931 7.36166 20.9323C7.56953 20.9774 7.78231 21 8 21L11 21C11.56 21 12 20.56 12 20C12 19.44 11.56 19 11 19L8 19C7.91735 19 7.8363 18.9902 7.75839 18.971C7.7083 18.9586 7.65919 18.9422 7.61106 18.9218C7.5587 18.8997 7.50887 18.8735 7.46167 18.8432C7.40116 18.8045 7.3449 18.7591 7.29289 18.7071C7.24092 18.6551 7.19544 18.5987 7.15671 18.5383C7.1265 18.4911 7.10032 18.4413 7.07817 18.3889C7.05786 18.3409 7.04123 18.2908 7.02883 18.2408C7.00961 18.1629 7 18.0826 7 18L7 6C7 5.91736 7.00961 5.8371 7.02883 5.7592C7.04126 5.70883 7.05771 5.65945 7.07817 5.61106C7.10034 5.55867 7.12655 5.50884 7.15679 5.46162C7.19553 5.40113 7.2409 5.34489 7.29289 5.29289C7.34489 5.24089 7.40114 5.19552 7.46163 5.15678C7.50885 5.12654 7.55866 5.10034 7.61106 5.07817C7.65945 5.05771 7.70884 5.04126 7.75921 5.02883C7.8371 5.00961 7.91736 5 8 5L12 5ZM16.5858 8L14 8L14 5.41421L16.5858 8ZM19 23L19 21L21 21C21.56 21 22 20.56 22 20C22 19.44 21.56 19 21 19L19 19L19 17C19 16.44 18.56 16 18 16C17.44 16 17 16.44 17 17L17 19L15 19C14.44 19 14 19.44 14 20C14 20.56 14.44 21 15 21L17 21L17 23C17 23.56 17.44 24 18 24C18.56 24 19 23.56 19 23Z";
 const sourceIcon=(kind,size,color='currentColor')=>'<svg aria-hidden="true" focusable="false" width="'+size+'" height="'+size+'" viewBox="0 0 '+(kind==='file'?'24 24':'16 16')+'" fill="none"><path fill="'+color+'" fill-rule="evenodd" d="'+(kind==='file'?sourceFile:sourceSpark)+'"/></svg>';
 const icon=(name,size=22)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
-$('close').innerHTML=icon('x',20);$('attach').innerHTML=sourceIcon('file',24);$('send').innerHTML=icon('up');$('trigger').innerHTML=sourceIcon('spark',24)+'Навыки ассистента'+ '<span class="chev">'+icon('chev',16)+'</span>';
+$('close').innerHTML=icon('x',20);$('attach').innerHTML=sourceIcon('file',24);$('send').innerHTML=icon('up');$('trigger').innerHTML=sourceIcon('spark',24)+'<span class="trigger-label">Навыки ассистента</span><span class="chev">'+icon('chev',16)+'</span>';
+// The sweep is a visual-only duplicate of the original glyphs, in the same layout.
+const sweep=document.createElement('span');sweep.className='skill-sweep';sweep.setAttribute('aria-hidden','true');
+sweep.innerHTML=$('trigger').innerHTML;
+$('trigger').append(sweep);
 const skills=[
 {id:'analyst',title:'Аналитик',desc:'Разобрать данные',aliases:'аналитика',color:'#3297eb'},
 {id:'methodologist',title:'Методолог',desc:'Разобраться в правилах',aliases:'методология',color:'linear-gradient(180deg,#32d5a7,#32d583)'},
