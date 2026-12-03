@@ -368,9 +368,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
   .toolbar .trigger[aria-expanded="true"]>.skill-sweep{visibility:hidden}
 }
 @keyframes skill-light-pass{
-  0%,7%{opacity:0;-webkit-mask-position:100% 50%;mask-position:100% 50%}
+  0%{opacity:0;-webkit-mask-position:100% 50%;mask-position:100% 50%}
+  7%{opacity:0;-webkit-mask-position:100% 50%;mask-position:100% 50%;animation-timing-function:cubic-bezier(.32,.08,.28,1)}
   9%{opacity:1}
-  7%{animation-timing-function:cubic-bezier(.32,.08,.28,1)}
   22%{opacity:1;-webkit-mask-position:0% 50%;mask-position:0% 50%}
   24%,100%{opacity:0;-webkit-mask-position:0% 50%;mask-position:0% 50%}
 }
@@ -436,6 +436,9 @@ $('close').innerHTML=icon('x',20);$('attach').innerHTML=sourceIcon('file',24);$(
 // The sweep is a visual-only duplicate of the original glyphs, in the same layout.
 const sweep=document.createElement('span');sweep.className='skill-sweep';sweep.setAttribute('aria-hidden','true');
 sweep.innerHTML=$('trigger').innerHTML;
+const sweepIcon=sweep.querySelector('svg');
+sweepIcon.insertAdjacentHTML('afterbegin','<defs><linearGradient id="skill-sweep-icon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5275e9"/><stop offset="52%" stop-color="#8270ed"/><stop offset="100%" stop-color="#a56be6"/></linearGradient></defs>');
+sweepIcon.querySelector('path').setAttribute('fill','url(#skill-sweep-icon)');
 $('trigger').append(sweep);
 const skills=[
 {id:'analyst',title:'Аналитик',desc:'Разобрать данные',aliases:'аналитика',color:'#3297eb'},
