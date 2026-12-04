@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
   }
   .skill-sweep::before{
     content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
-    background:linear-gradient(108deg,#5275e9 0%,#8170ef 34%,#a56be6 62%,#6479ed 100%);
+    background:linear-gradient(108deg,#25c4ef 0%,#429ff5 34%,#647cfd 62%,#756bfc 100%);
     -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
     -webkit-mask-composite:xor;
     mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
@@ -436,11 +436,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .toolbar .trigger{--skill-surface:#fff}
 .toolbar .trigger:hover,.toolbar .trigger[aria-expanded=true]{--skill-surface:#f1f3f5}
 @supports ((mask-image:linear-gradient(black,transparent)) or (-webkit-mask-image:linear-gradient(black,transparent))){
- .toolbar .trigger{border-color:transparent;background:linear-gradient(var(--skill-surface),var(--skill-surface)) padding-box,linear-gradient(108deg,#dfe2e5 0 36%,#dfe2e5 39%,#8caaff 44%,#a58aff 50%,#79a2ff 56%,#dfe2e5 63%,#dfe2e5 100%) border-box;background-size:100% 100%,320% 100%;background-position:0 0,100% 50%;background-repeat:no-repeat;animation:skill-border-pass 15s linear infinite}
+ .toolbar .trigger{border-color:transparent;background:linear-gradient(var(--skill-surface),var(--skill-surface)) padding-box,linear-gradient(108deg,#dfe2e5 0 36%,#dfe2e5 39%,#25c4ef 44%,#429ff5 50%,#756bfc 56%,#dfe2e5 63%,#dfe2e5 100%) border-box;background-size:100% 100%,320% 100%;background-position:0 0,100% 50%;background-repeat:no-repeat;animation:skill-border-pass 15s linear infinite}
  .toolbar .trigger>.skill-sweep::before{display:none}
  .toolbar .trigger[aria-expanded=true]{animation:none;background-position:0 0,100% 50%}
- .skill-sweep .trigger-label{background-image:linear-gradient(105deg,#547fff,#8662ee 48%,#a36cf0 72%,#568aff)}
- .skill-sweep .chev{color:#8b7ef4}
+ .skill-sweep .trigger-label{background-image:linear-gradient(105deg,#25c4ef,#429ff5 48%,#647cfd 72%,#756bfc)}
+ .skill-sweep .chev{color:#647cfd}
 }
 @keyframes skill-border-pass{0%,7%{background-position:0 0,100% 50%}9%{background-position:0 0,93% 50%}22%,100%{background-position:0 0,0% 50%}}
 @media(prefers-reduced-motion:reduce){.toolbar .trigger{animation:none}}
@@ -581,7 +581,7 @@ $('close').innerHTML=icon('x',20);$('attach').innerHTML=sourceIcon('file',24);$(
 const sweep=document.createElement('span');sweep.className='skill-sweep';sweep.setAttribute('aria-hidden','true');
 sweep.innerHTML=$('trigger').innerHTML;
 const sweepIcon=sweep.querySelector('svg');
-sweepIcon.insertAdjacentHTML('afterbegin','<defs><linearGradient id="skill-sweep-icon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#648aff"/><stop offset="52%" stop-color="#9b7aff"/><stop offset="100%" stop-color="#a96ef4"/></linearGradient></defs>');
+sweepIcon.insertAdjacentHTML('afterbegin','<defs><linearGradient id="skill-sweep-icon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#25c4ef"/><stop offset="52%" stop-color="#429ff5"/><stop offset="100%" stop-color="#756bfc"/></linearGradient></defs>');
 sweepIcon.querySelector('path').setAttribute('fill','url(#skill-sweep-icon)');
 $('trigger').append(sweep);
 const skills=[
