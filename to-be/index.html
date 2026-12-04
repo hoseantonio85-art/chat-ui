@@ -517,6 +517,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 @media(hover:hover) and (pointer:fine){.jump-latest:hover>svg,.jump-latest:hover>.jump-activity{scale:1.12}}
 .jump-latest:active>svg,.jump-latest:active>.jump-activity{scale:.95}
 @media(prefers-reduced-motion:reduce){.jump-latest>svg,.jump-latest>.jump-activity{transition:none;scale:1!important}}
+/* Desktop: lower the actual upper scroll boundary and its fade by 16px.
+   Preserve the first message's resting position and all bottom geometry. */
+@media(min-width:721px){
+ .modal{--scroll-top-offset:16px}
+ .scroll-region:has(.stage.has-messages){margin-top:calc(0px - var(--conversation-gap) - var(--scroll-overlap-top) + var(--scroll-top-offset))}
+ .scroll-region .stage.has-messages{padding-block-start:calc(var(--scroll-overlap-top) + 24px - var(--scroll-top-offset))}
+}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
