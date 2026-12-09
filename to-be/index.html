@@ -525,15 +525,22 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
  .scroll-region .stage.has-messages{padding-block-start:calc(var(--scroll-overlap-top) + 24px - var(--scroll-top-offset))}
 }
 
-/* TO-BE mascot experiment: preserve the logo slot and its original SVG fallback. */
-.header-mascot{position:relative;display:block;width:40px;height:40px;flex:0 0 40px;pointer-events:none}
-.header-mascot>svg,.header-mascot>norm-mascot{position:absolute;inset:0;width:40px;height:40px}
-.header-mascot.is-ready>svg{visibility:hidden}
+/* TO-BE header: optical sizing and two-sided logo / mascot turn. */
+.header-mascot{position:relative;display:block;width:40px;height:40px;flex:0 0 40px;perspective:220px;pointer-events:none;overflow:visible}
+.header-mascot-rotor{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform 700ms cubic-bezier(.45,.04,.22,1)}
+.header-mascot.show-mascot .header-mascot-rotor{transform:rotateY(180deg)}
+.header-mascot-face{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
+.header-mascot-front{transform:rotateY(0deg)}
+.header-mascot-front>svg{display:block;width:40px;height:40px}
+.header-mascot-back{transform:rotateY(180deg)}
+.header-mascot-back>norm-mascot{position:absolute;max-width:none;flex:none;left:var(--mascot-left,-7px);top:var(--mascot-top,-7px)}
+.header-mascot.instant .header-mascot-rotor{transition:none}
+@media(prefers-reduced-motion:reduce){.header-mascot-rotor{transition:none}}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
 <div class="prototype-tools" id="prototype-tools"><button type="button" class="prototype-gear" id="prototype-gear" aria-label="Настройки прототипа" aria-expanded="false" aria-controls="prototype-panel" title="Настройки прототипа"></button><div class="prototype-panel" id="prototype-panel" hidden><strong>Настройки прототипа</strong><label for="demo-picker">Сценарий</label><div class="demo-nav"><select id="demo-picker" aria-label="Демонстрационный сценарий"><option value="">Пустой чат</option><option value="conversation">Ответ с рассуждениями</option><option value="formats">Варианты выбора и действия</option><option value="formats-neutral">Варианты без рекомендаций</option><option value="rich">Таблица и график</option></select><button type="button" id="composer-style" aria-pressed="true" aria-label="Цветная тень поля ввода" title="Переключить тень и обводку">Тень</button><button type="button" id="restart">Начать заново</button></div></div></div>
-<div class="incident-transition" id="incident-transition" hidden role="dialog" aria-modal="true" aria-labelledby="incident-transition-title"><section><h2 id="incident-transition-title">Переход в форму НОРМ</h2><p>Форма регистрации события готова к открытию.</p><code id="incident-url"></code><button type="button" id="incident-return">Вернуться в чат</button></section></div><div class="scrim" id="scrim"><main class="modal" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="title"><header class="header"><button type="button" class="iconbtn header-round history-trigger" id="history-trigger" aria-label="История чатов" aria-expanded="false" aria-controls="history-layer" title="История чатов"></button><span class="nav-divider" aria-hidden="true"></span><span class="header-mascot" id="header-mascot" aria-hidden="true"><svg
+<div class="incident-transition" id="incident-transition" hidden role="dialog" aria-modal="true" aria-labelledby="incident-transition-title"><section><h2 id="incident-transition-title">Переход в форму НОРМ</h2><p>Форма регистрации события готова к открытию.</p><code id="incident-url"></code><button type="button" id="incident-return">Вернуться в чат</button></section></div><div class="scrim" id="scrim"><main class="modal" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="title"><header class="header"><button type="button" class="iconbtn header-round history-trigger" id="history-trigger" aria-label="История чатов" aria-expanded="false" aria-controls="history-layer" title="История чатов"></button><span class="nav-divider" aria-hidden="true"></span><span class="header-mascot" id="header-mascot" aria-hidden="true"><span class="header-mascot-rotor"><span class="header-mascot-face header-mascot-front"><svg
 		width="40"
 		height="40"
 		viewBox="0 0 40 40"
@@ -577,7 +584,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 			d="M18.81 30.61C18.96 30.78 19.14 30.92 19.34 31.01C19.55 31.1 19.77 31.15 19.99 31.15C20.22 31.15 20.44 31.1 20.64 31.01C20.85 30.92 21.03 30.78 21.17 30.61C25.08 26.11 28.26 21.02 30.58 15.53C30.67 15.31 30.71 15.08 30.7 14.84C30.68 14.61 30.61 14.38 30.49 14.18C30.37 13.98 30.2 13.81 30 13.68C29.8 13.55 29.58 13.47 29.34 13.45C23.13 12.69 16.85 12.69 10.64 13.45C10.41 13.47 10.18 13.55 9.99 13.68C9.79 13.81 9.62 13.98 9.5 14.18C9.38 14.38 9.31 14.61 9.29 14.84C9.27 15.08 9.31 15.31 9.4 15.53C11.73 21.02 14.9 26.11 18.81 30.61Z"
 			fill="white"
 		/>
-	</svg></span><h1 id="title">Норм на связи</h1><button type="button" class="incident-open" id="incident-open" hidden title="Открыть форму" aria-label="Открыть форму регистрации события"></button><button type="button" class="iconbtn header-round" id="new-chat" aria-label="Новый чат" title="Новый чат"></button><span class="nav-divider" aria-hidden="true"></span><button type="button" class="iconbtn header-round" id="resize-chat" aria-label="Свернуть чат" title="Свернуть чат"></button><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
+	</svg></span><span class="header-mascot-face header-mascot-back"></span></span></span><h1 id="title">Норм на связи</h1><button type="button" class="incident-open" id="incident-open" hidden title="Открыть форму" aria-label="Открыть форму регистрации события"></button><button type="button" class="iconbtn header-round" id="new-chat" aria-label="Новый чат" title="Новый чат"></button><span class="nav-divider" aria-hidden="true"></span><button type="button" class="iconbtn header-round" id="resize-chat" aria-label="Свернуть чат" title="Свернуть чат"></button><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
 <div class="history-layer" id="history-layer" hidden><button type="button" class="history-scrim" id="history-scrim" aria-label="Закрыть историю"></button><aside class="history-drawer" id="history-drawer" aria-label="История диалогов"><div class="history-head"><h2 id="history-heading">Диалоги</h2><button class="iconbtn header-round" type="button" id="history-close" aria-label="Закрыть историю"></button></div><div id="history-body" class="history-body"></div><footer id="history-footer" class="history-footer"></footer></aside></div>
 <div class="scroll-region" id="scroll-region"><section class="stage" id="stage" aria-label="Область диалога" aria-live="polite"><div class="placeholder">Placeholder</div></section>
 <div class="scroll-fade scroll-fade-top" aria-hidden="true"></div><div class="scroll-fade scroll-fade-bottom" aria-hidden="true"></div><div class="scroll-controls"><button type="button" class="jump-latest" id="jump-latest" aria-label="К последнему сообщению" title="К последнему сообщению" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5"/></svg><span class="jump-activity" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="sticky-anchor" id="sticky-anchor" hidden></div></div></div><form class="composer" id="composer"><div class="files" id="files" hidden></div><textarea id="prompt" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Спросите что угодно, или введите / для выбора навыков" aria-controls="skills-menu" aria-autocomplete="list"></textarea>
@@ -809,14 +816,96 @@ const initialDemo=new URLSearchParams(location.search).get('demo')||'';$('demo-p
 </script>
 <script type="module">
 const slot=document.getElementById('header-mascot');
-if(slot && new URLSearchParams(location.search).get('mascot')!=='0'){
+const mode=new URLSearchParams(location.search).get('mascot');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const LOGO_MS=8000, MASCOT_MS=6000, TURN_MS=700;
+const base='https://hoseantonio85-art.github.io/norm-mascot/';
+const back=slot?.querySelector('.header-mascot-back');
+// Measure the opaque silhouette in representative frames; ignore soft transparent halos.
+// One scale for all frames, so the existing floating and tilt motion is preserved.
+async function opticalFit(mascot){
+  const median=values=>{const a=values.sort((a,b)=>a-b);return a[Math.floor(a.length/2)]};
   try{
-    await import('https://hoseantonio85-art.github.io/norm-mascot/lib/norm-mascot.js');
+    const sheets=await Promise.all([1,2,3].map(async n=>{
+      const image=new Image();image.crossOrigin='anonymous';image.src=base+'assets/v1/spritesheet-'+n+'.webp';await image.decode();return image;
+    }));
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Canvas unavailable');
+    const boxes=[];
+    for(const sheet of sheets){
+      for(const i of [0,8,16,24,32,40,47]){
+        ctx.clearRect(0,0,256,256);
+        ctx.drawImage(sheet,(i%8)*256,Math.floor(i/8)*256,256,256,0,0,256,256);
+        const data=ctx.getImageData(0,0,256,256).data;
+        let x0=256,y0=256,x1=-1,y1=-1;
+        for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+          if(data[(y*256+x)*4+3]<160)continue;
+          x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);
+        }
+        if(x1>=x0&&y1>=y0)boxes.push({w:x1-x0+1,h:y1-y0+1,cx:(x0+x1+1)/2,cy:(y0+y1+1)/2});
+      }
+    }
+    if(!boxes.length)throw Error('No opaque silhouette');
+    const dimension=median(boxes.map(b=>Math.max(b.w,b.h)));
+    const size=Math.round(Math.max(40,Math.min(96,40*256/dimension)));
+    const cx=median(boxes.map(b=>b.cx)),cy=median(boxes.map(b=>b.cy));
+    mascot.setAttribute('size',String(size));
+    back.style.setProperty('--mascot-left',(20-cx*size/256)+'px');
+    back.style.setProperty('--mascot-top',(20-cy*size/256)+'px');
+    slot.dataset.opticalSize=String(size);
+  }catch(error){console.warn('Optical mascot calibration unavailable; using 54px frame.',error);}
+}
+if(slot&&back&&mode!=='0'){
+  try{
+    await import(base+'lib/norm-mascot.js');
     const mascot=document.createElement('norm-mascot');
-    mascot.setAttribute('size','40');
-    mascot.addEventListener('mascot-ready',()=>slot.classList.add('is-ready'));
-    mascot.addEventListener('mascot-error',()=>{slot.classList.remove('is-ready');mascot.remove();});
-    slot.appendChild(mascot);
+    mascot.setAttribute('size','54');
+    mascot.setAttribute('paused','');
+    let ready=false,visible=false,timer=0,showing=false;
+    const clear=()=>{clearTimeout(timer);timer=0};
+    const active=()=>ready&&visible&&!document.hidden;
+    function reset(){
+      clear();showing=false;mascot.pause();
+      slot.classList.add('instant');slot.classList.remove('show-mascot');
+      // Flush the reset before restoring transitions.
+      void slot.offsetWidth;slot.classList.remove('instant');
+    }
+    function scheduleLogo(){
+      if(!active()||motion.matches||mode==='only')return;
+      timer=setTimeout(showMascot,LOGO_MS);
+    }
+    function showMascot(){
+      if(!active()||motion.matches)return;
+      showing=true;mascot.seek(0);mascot.play();slot.classList.add('show-mascot');
+      timer=setTimeout(showLogo,TURN_MS+MASCOT_MS);
+    }
+    function showLogo(){
+      if(!active())return;
+      showing=false;slot.classList.remove('show-mascot');
+      timer=setTimeout(()=>{mascot.pause();scheduleLogo()},TURN_MS);
+    }
+    function sync(){
+      reset();if(!active())return;
+      if(mode==='only'){
+        slot.classList.add('instant','show-mascot');void slot.offsetWidth;slot.classList.remove('instant');
+        if(!motion.matches)mascot.play();
+      }else scheduleLogo();
+    }
+    const observer=new IntersectionObserver(([entry])=>{
+      if(visible===entry.isIntersecting)return;
+      visible=entry.isIntersecting;sync();
+    });
+    observer.observe(slot);
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener('change',sync);
+    mascot.addEventListener('mascot-ready',async()=>{
+      await opticalFit(mascot);ready=true;sync();
+    },{once:true});
+    mascot.addEventListener('mascot-error',()=>{
+      ready=false;reset();mascot.remove();observer.disconnect();
+      document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);
+    },{once:true});
+    back.appendChild(mascot);
   }catch(error){console.warn('Norm mascot unavailable; keeping original logo.',error);}
 }
 </script></body></html>
