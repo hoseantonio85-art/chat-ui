@@ -526,11 +526,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 }
 
 /* TO-BE header: flat faces swapped at the edge of a horizontal turn. */
-.header-mascot{position:relative;display:block;width:40px;height:40px;flex:0 0 40px;perspective:220px;pointer-events:none;overflow:visible}
+.header-mascot{--logo-size:40px;position:relative;display:block;width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);perspective:220px;pointer-events:none;overflow:visible}
+@media(max-width:720px){.header-mascot{--logo-size:34px}}
+@media(max-width:380px){.header-mascot{--logo-size:32px}}
 .header-mascot-rotor{position:relative;display:block;width:100%;height:100%;transform-origin:50% 50%}
 .header-mascot-face{position:absolute;inset:0;display:block;overflow:visible}
 .header-mascot-front{opacity:1}
-.header-mascot-front>svg{display:block;width:40px;height:40px}
+.header-mascot-front>svg{display:block;width:100%;height:100%}
 .header-mascot-back{opacity:0}
 .header-mascot.show-mascot .header-mascot-front{opacity:0}
 .header-mascot.show-mascot .header-mascot-back{opacity:1}
@@ -821,10 +823,20 @@ const LOGO_MS=8000, MASCOT_MS=6000, TURN_MS=700;
 const base='https://hoseantonio85-art.github.io/norm-mascot/';
 const back=slot?.querySelector('.header-mascot-back');
 const rotor=slot?.querySelector('.header-mascot-rotor');
+let optical={dimension:190,cx:128,cy:128};
+function applyOpticalFit(mascot){
+  const target=slot.clientWidth||40;
+  const size=Math.round(Math.max(target,Math.min(target*2.4,target*256/optical.dimension)));
+  mascot.setAttribute('size',String(size));
+  back.style.setProperty('--mascot-left',(target/2-optical.cx*size/256)+'px');
+  back.style.setProperty('--mascot-top',(target/2-optical.cy*size/256)+'px');
+  slot.dataset.opticalSize=String(size);
+  slot.dataset.targetSize=String(target);
+}
 async function opticalFit(mascot){
   const median=values=>{const a=values.sort((a,b)=>a-b);return a[Math.floor(a.length/2)]};
   try{
-    const sheets=await Promise.all([1,2,3].map(async n=>{
+    const sheets=mascot.atlases||await Promise.all([1,2,3].map(async n=>{
       const image=new Image();image.crossOrigin='anonymous';image.src=base+'assets/v1/spritesheet-'+n+'.webp';await image.decode();return image;
     }));
     const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
@@ -845,21 +857,19 @@ async function opticalFit(mascot){
     }
     if(!boxes.length)throw Error('No opaque silhouette');
     const dimension=median(boxes.map(b=>Math.max(b.w,b.h)));
-    const size=Math.round(Math.max(40,Math.min(96,40*256/dimension)));
     const cx=median(boxes.map(b=>b.cx)),cy=median(boxes.map(b=>b.cy));
-    mascot.setAttribute('size',String(size));
-    back.style.setProperty('--mascot-left',(20-cx*size/256)+'px');
-    back.style.setProperty('--mascot-top',(20-cy*size/256)+'px');
-    slot.dataset.opticalSize=String(size);
-  }catch(error){console.warn('Optical mascot calibration unavailable; using 54px frame.',error);}
+    optical={dimension,cx,cy};applyOpticalFit(mascot);
+  }catch(error){applyOpticalFit(mascot);console.warn('Optical mascot calibration unavailable; using proportional fallback.',error);}
 }
 
 if(slot&&back&&rotor&&mode!=='0'){
   slot.dataset.mascotStatus='loading-module';
   try{
-    await import(base+'lib/norm-mascot.js');
+    await import(base+'lib/norm-mascot.js?v=canvas-2');
     const mascot=document.createElement('norm-mascot');
-    mascot.setAttribute('size','54');
+    mascot.setAttribute('loop','pingpong');
+    applyOpticalFit(mascot);
+    const resizeObserver=new ResizeObserver(()=>applyOpticalFit(mascot));resizeObserver.observe(slot);
     mascot.setAttribute('paused','');
     let ready=false,timer=0,epoch=0,animation=null,showing=false;
     const clear=()=>{clearTimeout(timer);timer=0;epoch++;animation?.cancel();animation=null};
@@ -878,6 +888,7 @@ if(slot&&back&&rotor&&mode!=='0'){
     async function turn(next){
       if(!active())return;
       const token=++epoch;
+      if(!next)mascot.pause();
       if(motion.matches||typeof rotor.animate!=='function'){face(next);schedule();return;}
       try{
         const out=rotor.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.45,.05,.8,.55)',fill:'forwards'});
@@ -902,11 +913,11 @@ if(slot&&back&&rotor&&mode!=='0'){
     });observer.observe(slot);
     mascot.addEventListener('mascot-ready',()=>{
       ready=true;sync();
-      // Calibration is optional; do not make first appearance wait for extra decoding.
+      // Reuse the already loaded image atlases; sizing responds to breakpoints.
       void opticalFit(mascot);
     },{once:true});
     mascot.addEventListener('mascot-error',()=>{
-      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();
+      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();resizeObserver.disconnect();
       document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);
     },{once:true});
     back.appendChild(mascot);
