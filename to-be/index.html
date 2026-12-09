@@ -525,17 +525,16 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
  .scroll-region .stage.has-messages{padding-block-start:calc(var(--scroll-overlap-top) + 24px - var(--scroll-top-offset))}
 }
 
-/* TO-BE header: optical sizing and two-sided logo / mascot turn. */
+/* TO-BE header: flat faces swapped at the edge of a horizontal turn. */
 .header-mascot{position:relative;display:block;width:40px;height:40px;flex:0 0 40px;perspective:220px;pointer-events:none;overflow:visible}
-.header-mascot-rotor{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform 700ms cubic-bezier(.45,.04,.22,1)}
-.header-mascot.show-mascot .header-mascot-rotor{transform:rotateY(180deg)}
-.header-mascot-face{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:visible}
-.header-mascot-front{transform:rotateY(0deg)}
+.header-mascot-rotor{position:relative;display:block;width:100%;height:100%;transform-origin:50% 50%}
+.header-mascot-face{position:absolute;inset:0;display:block;overflow:visible}
+.header-mascot-front{opacity:1}
 .header-mascot-front>svg{display:block;width:40px;height:40px}
-.header-mascot-back{transform:rotateY(180deg)}
+.header-mascot-back{opacity:0}
+.header-mascot.show-mascot .header-mascot-front{opacity:0}
+.header-mascot.show-mascot .header-mascot-back{opacity:1}
 .header-mascot-back>norm-mascot{position:absolute;max-width:none;flex:none;left:var(--mascot-left,-7px);top:var(--mascot-top,-7px)}
-.header-mascot.instant .header-mascot-rotor{transition:none}
-@media(prefers-reduced-motion:reduce){.header-mascot-rotor{transition:none}}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
@@ -821,8 +820,7 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const LOGO_MS=8000, MASCOT_MS=6000, TURN_MS=700;
 const base='https://hoseantonio85-art.github.io/norm-mascot/';
 const back=slot?.querySelector('.header-mascot-back');
-// Measure the opaque silhouette in representative frames; ignore soft transparent halos.
-// One scale for all frames, so the existing floating and tilt motion is preserved.
+const rotor=slot?.querySelector('.header-mascot-rotor');
 async function opticalFit(mascot){
   const median=values=>{const a=values.sort((a,b)=>a-b);return a[Math.floor(a.length/2)]};
   try{
@@ -855,57 +853,66 @@ async function opticalFit(mascot){
     slot.dataset.opticalSize=String(size);
   }catch(error){console.warn('Optical mascot calibration unavailable; using 54px frame.',error);}
 }
-if(slot&&back&&mode!=='0'){
+
+if(slot&&back&&rotor&&mode!=='0'){
+  slot.dataset.mascotStatus='loading-module';
   try{
     await import(base+'lib/norm-mascot.js');
     const mascot=document.createElement('norm-mascot');
     mascot.setAttribute('size','54');
     mascot.setAttribute('paused','');
-    let ready=false,visible=false,timer=0,showing=false;
-    const clear=()=>{clearTimeout(timer);timer=0};
-    const active=()=>ready&&visible&&!document.hidden;
-    function reset(){
-      clear();showing=false;mascot.pause();
-      slot.classList.add('instant');slot.classList.remove('show-mascot');
-      // Flush the reset before restoring transitions.
-      void slot.offsetWidth;slot.classList.remove('instant');
+    let ready=false,timer=0,epoch=0,animation=null,showing=false;
+    const clear=()=>{clearTimeout(timer);timer=0;epoch++;animation?.cancel();animation=null};
+    const active=()=>ready&&!document.hidden&&slot.getClientRects().length>0;
+    function face(next){
+      showing=next;slot.classList.toggle('show-mascot',next);
+      slot.dataset.mascotStatus=next?'mascot':'logo';
+      if(next){mascot.seek(0);if(!motion.matches)mascot.play();}
+      else mascot.pause();
     }
-    function scheduleLogo(){
+    function schedule(){
+      clearTimeout(timer);
       if(!active()||motion.matches||mode==='only')return;
-      timer=setTimeout(showMascot,LOGO_MS);
+      timer=setTimeout(()=>turn(!showing),showing?MASCOT_MS:LOGO_MS);
     }
-    function showMascot(){
-      if(!active()||motion.matches)return;
-      showing=true;mascot.seek(0);mascot.play();slot.classList.add('show-mascot');
-      timer=setTimeout(showLogo,TURN_MS+MASCOT_MS);
-    }
-    function showLogo(){
+    async function turn(next){
       if(!active())return;
-      showing=false;slot.classList.remove('show-mascot');
-      timer=setTimeout(()=>{mascot.pause();scheduleLogo()},TURN_MS);
+      const token=++epoch;
+      if(motion.matches||typeof rotor.animate!=='function'){face(next);schedule();return;}
+      try{
+        const out=rotor.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.45,.05,.8,.55)',fill:'forwards'});
+        animation=out;await out.finished;if(token!==epoch)return;
+        face(next);
+        const incoming=rotor.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0deg)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.15,.55,.3,1)',fill:'forwards'});
+        animation=incoming;out.cancel();await incoming.finished;if(token!==epoch)return;
+        incoming.cancel();animation=null;schedule();
+      }catch{if(token===epoch){face(next);schedule();}}
     }
     function sync(){
-      reset();if(!active())return;
-      if(mode==='only'){
-        slot.classList.add('instant','show-mascot');void slot.offsetWidth;slot.classList.remove('instant');
-        if(!motion.matches)mascot.play();
-      }else scheduleLogo();
+      clear();
+      if(!active()){mascot.pause();return;}
+      // Always start with the actual mascot. Reduced motion keeps a static mascot.
+      face(true);schedule();
     }
-    const observer=new IntersectionObserver(([entry])=>{
-      if(visible===entry.isIntersecting)return;
-      visible=entry.isIntersecting;sync();
-    });
-    observer.observe(slot);
     document.addEventListener('visibilitychange',sync);
     motion.addEventListener('change',sync);
-    mascot.addEventListener('mascot-ready',async()=>{
-      await opticalFit(mascot);ready=true;sync();
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!ready)return;
+      if(entry.isIntersecting)sync();else{clear();mascot.pause();}
+    });observer.observe(slot);
+    mascot.addEventListener('mascot-ready',()=>{
+      ready=true;sync();
+      // Calibration is optional; do not make first appearance wait for extra decoding.
+      void opticalFit(mascot);
     },{once:true});
     mascot.addEventListener('mascot-error',()=>{
-      ready=false;reset();mascot.remove();observer.disconnect();
+      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();
       document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);
     },{once:true});
     back.appendChild(mascot);
-  }catch(error){console.warn('Norm mascot unavailable; keeping original logo.',error);}
+    slot.dataset.mascotStatus='loading-assets';
+    // Explicit preload: never depend on the visibility of the inactive face.
+    if(typeof mascot.prepare==='function')void mascot.prepare();
+  }catch(error){slot.dataset.mascotStatus='module-error';console.warn('Norm mascot unavailable; keeping original logo.',error);}
 }
 </script></body></html>
