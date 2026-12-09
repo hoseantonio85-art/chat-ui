@@ -525,11 +525,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
  .scroll-region .stage.has-messages{padding-block-start:calc(var(--scroll-overlap-top) + 24px - var(--scroll-top-offset))}
 }
 
-/* TO-BE header: flat faces swapped at the edge of a horizontal turn. */
+/* TO-BE header: permanent lightweight mascot with a static loading/error fallback. */
 .header-mascot{--logo-size:40px;position:relative;display:block;width:var(--logo-size);height:var(--logo-size);flex:0 0 var(--logo-size);pointer-events:none;overflow:visible}
 @media(max-width:720px){.header-mascot{--logo-size:34px}}
 @media(max-width:380px){.header-mascot{--logo-size:32px}}
-.header-mascot-rotor{position:relative;display:block;width:100%;height:100%;transform-origin:50% 50%;transform:scaleX(1)}
+.header-mascot-rotor{position:relative;display:block;width:100%;height:100%;}
 .header-mascot-face{position:absolute;inset:0;display:block;overflow:visible}
 .header-mascot-front{opacity:1}
 .header-mascot-front>.header-logo-image{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
@@ -773,25 +773,20 @@ const initialDemo=new URLSearchParams(location.search).get('demo')||'';$('demo-p
 </script>
 <script type="module">
 const slot=document.getElementById('header-mascot');
-const mode=new URLSearchParams(location.search).get('mascot');
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const LOGO_MS=8000, MASCOT_MS=6000, TURN_MS=700;
 const base='https://hoseantonio85-art.github.io/norm-mascot/';
 const back=slot?.querySelector('.header-mascot-back');
-const rotor=slot?.querySelector('.header-mascot-rotor');
-// S preset: calibrated from generated 96px frames, no large-atlas request.
+// S preset: fixed optical calibration from the generated 96px frames.
 function applyOpticalFit(mascot){
   const target=slot.clientWidth||40;
-  const cell=96,optical={dimension:72,cx:48,cy:48};
-  const size=Math.round(target*cell/optical.dimension);
+  const size=Math.round(target*96/72);
   mascot.setAttribute('size',String(size));
-  back.style.setProperty('--mascot-left',(target/2-optical.cx*size/cell)+'px');
-  back.style.setProperty('--mascot-top',(target/2-optical.cy*size/cell)+'px');
+  back.style.setProperty('--mascot-left',((target-size)/2)+'px');
+  back.style.setProperty('--mascot-top',((target-size)/2)+'px');
   slot.dataset.opticalSize=String(size);
   slot.dataset.targetSize=String(target);
   slot.dataset.mascotPreset='s';
 }
-if(slot&&back&&rotor&&mode!=='0'){
+if(slot&&back){
   slot.dataset.mascotStatus='loading-module';
   try{
     await import(base+'lib/norm-mascot.js?v=s1');
@@ -799,99 +794,20 @@ if(slot&&back&&rotor&&mode!=='0'){
     mascot.setAttribute('preset','s');
     mascot.setAttribute('loop','pingpong');
     applyOpticalFit(mascot);
-    const resizeObserver=new ResizeObserver(()=>applyOpticalFit(mascot));resizeObserver.observe(slot);
-    mascot.setAttribute('paused','');
-    let ready=false,timer=0,holdTimer=0,epoch=0,animation=null,showing=false,turning=false,visible=true;
-    const SCROLL_HOLD_MS=2000;
-    const stage=document.getElementById('stage');
-    const send=document.getElementById('send');
-    let busy=send?.dataset.mode==='stop',holdUntil=0;
-    const forced=()=>busy||performance.now()<holdUntil;
-    const stopIdle=()=>{clearTimeout(timer);timer=0};
-    const clear=()=>{stopIdle();epoch++;animation?.cancel();animation=null;turning=false};
-    const active=()=>ready&&visible&&!document.hidden&&slot.getClientRects().length>0;
-    function face(next){
-      const changed=showing!==next;
-      showing=next;slot.classList.toggle('show-mascot',next);
-      slot.dataset.mascotStatus=next?'mascot':'logo';
-      if(next){if(changed)mascot.seek(0);if(!motion.matches)mascot.play();}
-      else mascot.pause();
-    }
-    function schedule(delay=showing?MASCOT_MS:LOGO_MS){
-      stopIdle();
-      if(!active()||turning||forced()||motion.matches||mode==='only')return;
-      timer=setTimeout(()=>turn(!showing),delay);
-    }
-    function reconcile(released=false){
-      if(!active())return;
-      slot.dataset.mascotReason=busy?'reasoning':forced()?'scroll':'idle';
-      if(forced()){
-        stopIdle();
-        if(!turning&&!showing)void turn(true);
-        else if(showing&&!turning&&!motion.matches)mascot.play();
-      }else if(!turning){
-        if(released&&showing&&!motion.matches&&mode!=='only')void turn(false);
-        else schedule();
-      }
-    }
-    async function turn(next){
-      if(!active()||turning)return;
-      if(forced())next=true;
-      if(showing===next){reconcile();return;}
-      const token=++epoch;turning=true;stopIdle();
-      if(!next)mascot.pause();
-      if(motion.matches||typeof rotor.animate!=='function'){face(next);turning=false;reconcile();return;}
-      try{
-        const out=rotor.animate([{transform:'scaleX(1)'},{transform:'scaleX(0.015)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.45,.05,.8,.55)',fill:'forwards'});
-        animation=out;await out.finished;if(token!==epoch)return;
-        // A scroll or reasoning event can arrive during the turn. Recheck at the edge.
-        face(forced()?true:next);
-        const incoming=rotor.animate([{transform:'scaleX(0.015)'},{transform:'scaleX(1)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.15,.55,.3,1)',fill:'forwards'});
-        animation=incoming;out.cancel();await incoming.finished;if(token!==epoch)return;
-        incoming.cancel();animation=null;turning=false;reconcile();
-      }catch{if(token===epoch){animation?.cancel();animation=null;turning=false;face(forced()?true:next);reconcile();}}
-    }
-    function hold(){
-      holdUntil=performance.now()+SCROLL_HOLD_MS;
-      clearTimeout(holdTimer);
-      holdTimer=setTimeout(()=>{holdUntil=0;reconcile(true)},SCROLL_HOLD_MS);
-      reconcile();
-    }
-    function onScroll(){hold();}
-    // Capture actual scroll events from the conversation, including nested tables.
-    // No wheel/touchmove trigger when nothing actually scrolls.
-    stage?.addEventListener('scroll',onScroll,{passive:true,capture:true});
-    const busyObserver=new MutationObserver(()=>{
-      const next=send?.dataset.mode==='stop';
-      if(next===busy)return;
-      busy=next;
-      if(busy)reconcile();else hold();
-    });
-    if(send)busyObserver.observe(send,{attributes:true,attributeFilter:['data-mode']});
-    function sync(){
-      clear();
-      if(!active()){mascot.pause();return;}
-      face(true);reconcile();
-    }
-    document.addEventListener('visibilitychange',sync);
-    motion.addEventListener('change',sync);
-    const observer=new IntersectionObserver(([entry])=>{
-      if(visible===entry.isIntersecting)return;
-      visible=entry.isIntersecting;
-      if(!ready)return;
-      if(visible)sync();else{clear();mascot.pause();}
-    });observer.observe(slot);
+    const resizeObserver=new ResizeObserver(()=>applyOpticalFit(mascot));
+    resizeObserver.observe(slot);
     mascot.addEventListener('mascot-ready',()=>{
-      ready=true;sync();
       applyOpticalFit(mascot);
+      slot.classList.add('show-mascot');
+      slot.dataset.mascotStatus='mascot';
+      // The library owns visibility and reduced-motion behavior; no flip or idle timer.
     },{once:true});
     mascot.addEventListener('mascot-error',()=>{
-      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();resizeObserver.disconnect();busyObserver.disconnect();clearTimeout(holdTimer);stage?.removeEventListener('scroll',onScroll,true);
-      document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);
+      slot.classList.remove('show-mascot');slot.dataset.mascotStatus='asset-error';
+      mascot.remove();resizeObserver.disconnect();
     },{once:true});
-    back.appendChild(mascot);
     slot.dataset.mascotStatus='loading-assets';
-    // Explicit preload: never depend on the visibility of the inactive face.
+    back.appendChild(mascot);
     if(typeof mascot.prepare==='function')void mascot.prepare();
   }catch(error){slot.dataset.mascotStatus='module-error';console.warn('Norm mascot unavailable; keeping original logo.',error);}
 }
