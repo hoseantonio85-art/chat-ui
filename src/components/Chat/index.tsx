@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { navigateToUrl } from 'single-spa';
 
 import { ChatInput } from '@/components/ChatInput';
+import { MascotExperimentContext, MascotWelcome } from './MascotWelcome';
 import { ChatLogoSVG } from '@/components/ChatLogoSVG';
 import { ThreadDrawer } from '@/components/ThreadDrawer';
 import { getHistoryIndicatorState } from '@/components/ThreadDrawer/activity';
@@ -55,6 +56,7 @@ export const Chat = React.memo(
 		const [canLoadHistory] = useAtom(canLoadHistoryAtom);
 		const [createIncidentAvailable] = useAtom(isCreateIncidentAvailable);
 		const threadUi = useThreadUi();
+		const mascotExperiment = useContext(MascotExperimentContext);
 		const [historyOpen, setHistoryOpen] = useState(Boolean(threadUi.initialDrawerState));
 		const historyIndicators = getHistoryIndicatorState(threadUi.threads);
 		const historyLabel = historyIndicators.running && historyIndicators.unreadReady
@@ -273,6 +275,7 @@ export const Chat = React.memo(
 				</div>
 				<div className={classes.content}>
 					<div className={classes.messages} ref={messageContainerRef}>
+						{mascotExperiment && messages.length === 0 && !isLoading && <MascotWelcome />}
 						{isLoading && !messages.some(message => message.extras?.agentPending === 'true') && <Message key="loader" loader />}
 						{[...messages].reverse().map((message, index) => (
 							<Message
