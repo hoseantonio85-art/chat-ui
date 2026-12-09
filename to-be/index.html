@@ -827,45 +827,85 @@ if(slot&&back&&rotor&&mode!=='0'){
     applyOpticalFit(mascot);
     const resizeObserver=new ResizeObserver(()=>applyOpticalFit(mascot));resizeObserver.observe(slot);
     mascot.setAttribute('paused','');
-    let ready=false,timer=0,epoch=0,animation=null,showing=false;
-    const clear=()=>{clearTimeout(timer);timer=0;epoch++;animation?.cancel();animation=null};
-    const active=()=>ready&&!document.hidden&&slot.getClientRects().length>0;
+    let ready=false,timer=0,holdTimer=0,epoch=0,animation=null,showing=false,turning=false,visible=true;
+    const SCROLL_HOLD_MS=2000;
+    const stage=document.getElementById('stage');
+    const send=document.getElementById('send');
+    let busy=send?.dataset.mode==='stop',holdUntil=0;
+    const forced=()=>busy||performance.now()<holdUntil;
+    const stopIdle=()=>{clearTimeout(timer);timer=0};
+    const clear=()=>{stopIdle();epoch++;animation?.cancel();animation=null;turning=false};
+    const active=()=>ready&&visible&&!document.hidden&&slot.getClientRects().length>0;
     function face(next){
+      const changed=showing!==next;
       showing=next;slot.classList.toggle('show-mascot',next);
       slot.dataset.mascotStatus=next?'mascot':'logo';
-      if(next){mascot.seek(0);if(!motion.matches)mascot.play();}
+      if(next){if(changed)mascot.seek(0);if(!motion.matches)mascot.play();}
       else mascot.pause();
     }
-    function schedule(){
-      clearTimeout(timer);
-      if(!active()||motion.matches||mode==='only')return;
-      timer=setTimeout(()=>turn(!showing),showing?MASCOT_MS:LOGO_MS);
+    function schedule(delay=showing?MASCOT_MS:LOGO_MS){
+      stopIdle();
+      if(!active()||turning||forced()||motion.matches||mode==='only')return;
+      timer=setTimeout(()=>turn(!showing),delay);
+    }
+    function reconcile(released=false){
+      if(!active())return;
+      slot.dataset.mascotReason=busy?'reasoning':forced()?'scroll':'idle';
+      if(forced()){
+        stopIdle();
+        if(!turning&&!showing)void turn(true);
+        else if(showing&&!turning&&!motion.matches)mascot.play();
+      }else if(!turning){
+        if(released&&showing&&!motion.matches&&mode!=='only')void turn(false);
+        else schedule();
+      }
     }
     async function turn(next){
-      if(!active())return;
-      const token=++epoch;
+      if(!active()||turning)return;
+      if(forced())next=true;
+      if(showing===next){reconcile();return;}
+      const token=++epoch;turning=true;stopIdle();
       if(!next)mascot.pause();
-      if(motion.matches||typeof rotor.animate!=='function'){face(next);schedule();return;}
+      if(motion.matches||typeof rotor.animate!=='function'){face(next);turning=false;reconcile();return;}
       try{
         const out=rotor.animate([{transform:'scaleX(1)'},{transform:'scaleX(0.015)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.45,.05,.8,.55)',fill:'forwards'});
         animation=out;await out.finished;if(token!==epoch)return;
-        face(next);
+        // A scroll or reasoning event can arrive during the turn. Recheck at the edge.
+        face(forced()?true:next);
         const incoming=rotor.animate([{transform:'scaleX(0.015)'},{transform:'scaleX(1)'}],{duration:TURN_MS/2,easing:'cubic-bezier(.15,.55,.3,1)',fill:'forwards'});
         animation=incoming;out.cancel();await incoming.finished;if(token!==epoch)return;
-        incoming.cancel();animation=null;schedule();
-      }catch{if(token===epoch){face(next);schedule();}}
+        incoming.cancel();animation=null;turning=false;reconcile();
+      }catch{if(token===epoch){animation?.cancel();animation=null;turning=false;face(forced()?true:next);reconcile();}}
     }
+    function hold(){
+      holdUntil=performance.now()+SCROLL_HOLD_MS;
+      clearTimeout(holdTimer);
+      holdTimer=setTimeout(()=>{holdUntil=0;reconcile(true)},SCROLL_HOLD_MS);
+      reconcile();
+    }
+    function onScroll(){hold();}
+    // Capture actual scroll events from the conversation, including nested tables.
+    // No wheel/touchmove trigger when nothing actually scrolls.
+    stage?.addEventListener('scroll',onScroll,{passive:true,capture:true});
+    const busyObserver=new MutationObserver(()=>{
+      const next=send?.dataset.mode==='stop';
+      if(next===busy)return;
+      busy=next;
+      if(busy)reconcile();else hold();
+    });
+    if(send)busyObserver.observe(send,{attributes:true,attributeFilter:['data-mode']});
     function sync(){
       clear();
       if(!active()){mascot.pause();return;}
-      // Always start with the actual mascot. Reduced motion keeps a static mascot.
-      face(true);schedule();
+      face(true);reconcile();
     }
     document.addEventListener('visibilitychange',sync);
     motion.addEventListener('change',sync);
     const observer=new IntersectionObserver(([entry])=>{
+      if(visible===entry.isIntersecting)return;
+      visible=entry.isIntersecting;
       if(!ready)return;
-      if(entry.isIntersecting)sync();else{clear();mascot.pause();}
+      if(visible)sync();else{clear();mascot.pause();}
     });observer.observe(slot);
     mascot.addEventListener('mascot-ready',()=>{
       ready=true;sync();
@@ -873,7 +913,7 @@ if(slot&&back&&rotor&&mode!=='0'){
       void opticalFit(mascot);
     },{once:true});
     mascot.addEventListener('mascot-error',()=>{
-      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();resizeObserver.disconnect();
+      ready=false;clear();face(false);slot.dataset.mascotStatus='asset-error';mascot.remove();observer.disconnect();resizeObserver.disconnect();busyObserver.disconnect();clearTimeout(holdTimer);stage?.removeEventListener('scroll',onScroll,true);
       document.removeEventListener('visibilitychange',sync);motion.removeEventListener('change',sync);
     },{once:true});
     back.appendChild(mascot);
