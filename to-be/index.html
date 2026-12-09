@@ -536,6 +536,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .header-mascot-back{opacity:0}
 .header-mascot.show-mascot .header-mascot-front{opacity:0}
 .header-mascot.show-mascot .header-mascot-back{opacity:1}
+/* Hover V2: the existing 40px optical slot receives mouse hover only. */
+@media (any-hover:hover) and (any-pointer:fine){.header-mascot.show-mascot{pointer-events:auto}}
 .header-mascot-back>norm-mascot{position:absolute;max-width:none;flex:none;left:var(--mascot-left,-7px);top:var(--mascot-top,-7px)}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
@@ -801,6 +803,8 @@ if(slot&&back){
       slot.classList.add('show-mascot');
       slot.dataset.mascotStatus='mascot';
       // The library owns visibility and reduced-motion behavior; no flip or idle timer.
+      // Independent opt-in hover patch; idle and fallback remain usable if it fails.
+      import(base+'lib/norm-hover.js?v=2').then(({attachHover})=>attachHover(mascot,{target:slot,preset:'s'})).then(()=>{slot.dataset.hoverStatus='ready'}).catch(error=>{slot.dataset.hoverStatus='unavailable';console.warn('Norm hover unavailable; idle remains active.',error)});
     },{once:true});
     mascot.addEventListener('mascot-error',()=>{
       slot.classList.remove('show-mascot');slot.dataset.mascotStatus='asset-error';
