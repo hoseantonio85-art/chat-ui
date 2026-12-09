@@ -524,11 +524,16 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
  .scroll-region:has(.stage.has-messages){margin-top:calc(0px - var(--conversation-gap) - var(--scroll-overlap-top) + var(--scroll-top-offset))}
  .scroll-region .stage.has-messages{padding-block-start:calc(var(--scroll-overlap-top) + 24px - var(--scroll-top-offset))}
 }
+
+/* TO-BE mascot experiment: preserve the logo slot and its original SVG fallback. */
+.header-mascot{position:relative;display:block;width:40px;height:40px;flex:0 0 40px;pointer-events:none}
+.header-mascot>svg,.header-mascot>norm-mascot{position:absolute;inset:0;width:40px;height:40px}
+.header-mascot.is-ready>svg{visibility:hidden}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
 <div class="prototype-tools" id="prototype-tools"><button type="button" class="prototype-gear" id="prototype-gear" aria-label="Настройки прототипа" aria-expanded="false" aria-controls="prototype-panel" title="Настройки прототипа"></button><div class="prototype-panel" id="prototype-panel" hidden><strong>Настройки прототипа</strong><label for="demo-picker">Сценарий</label><div class="demo-nav"><select id="demo-picker" aria-label="Демонстрационный сценарий"><option value="">Пустой чат</option><option value="conversation">Ответ с рассуждениями</option><option value="formats">Варианты выбора и действия</option><option value="formats-neutral">Варианты без рекомендаций</option><option value="rich">Таблица и график</option></select><button type="button" id="composer-style" aria-pressed="true" aria-label="Цветная тень поля ввода" title="Переключить тень и обводку">Тень</button><button type="button" id="restart">Начать заново</button></div></div></div>
-<div class="incident-transition" id="incident-transition" hidden role="dialog" aria-modal="true" aria-labelledby="incident-transition-title"><section><h2 id="incident-transition-title">Переход в форму НОРМ</h2><p>Форма регистрации события готова к открытию.</p><code id="incident-url"></code><button type="button" id="incident-return">Вернуться в чат</button></section></div><div class="scrim" id="scrim"><main class="modal" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="title"><header class="header"><button type="button" class="iconbtn header-round history-trigger" id="history-trigger" aria-label="История чатов" aria-expanded="false" aria-controls="history-layer" title="История чатов"></button><span class="nav-divider" aria-hidden="true"></span><svg
+<div class="incident-transition" id="incident-transition" hidden role="dialog" aria-modal="true" aria-labelledby="incident-transition-title"><section><h2 id="incident-transition-title">Переход в форму НОРМ</h2><p>Форма регистрации события готова к открытию.</p><code id="incident-url"></code><button type="button" id="incident-return">Вернуться в чат</button></section></div><div class="scrim" id="scrim"><main class="modal" id="chat-modal" role="dialog" aria-modal="true" aria-labelledby="title"><header class="header"><button type="button" class="iconbtn header-round history-trigger" id="history-trigger" aria-label="История чатов" aria-expanded="false" aria-controls="history-layer" title="История чатов"></button><span class="nav-divider" aria-hidden="true"></span><span class="header-mascot" id="header-mascot" aria-hidden="true"><svg
 		width="40"
 		height="40"
 		viewBox="0 0 40 40"
@@ -572,7 +577,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 			d="M18.81 30.61C18.96 30.78 19.14 30.92 19.34 31.01C19.55 31.1 19.77 31.15 19.99 31.15C20.22 31.15 20.44 31.1 20.64 31.01C20.85 30.92 21.03 30.78 21.17 30.61C25.08 26.11 28.26 21.02 30.58 15.53C30.67 15.31 30.71 15.08 30.7 14.84C30.68 14.61 30.61 14.38 30.49 14.18C30.37 13.98 30.2 13.81 30 13.68C29.8 13.55 29.58 13.47 29.34 13.45C23.13 12.69 16.85 12.69 10.64 13.45C10.41 13.47 10.18 13.55 9.99 13.68C9.79 13.81 9.62 13.98 9.5 14.18C9.38 14.38 9.31 14.61 9.29 14.84C9.27 15.08 9.31 15.31 9.4 15.53C11.73 21.02 14.9 26.11 18.81 30.61Z"
 			fill="white"
 		/>
-	</svg><h1 id="title">Норм на связи</h1><button type="button" class="incident-open" id="incident-open" hidden title="Открыть форму" aria-label="Открыть форму регистрации события"></button><button type="button" class="iconbtn header-round" id="new-chat" aria-label="Новый чат" title="Новый чат"></button><span class="nav-divider" aria-hidden="true"></span><button type="button" class="iconbtn header-round" id="resize-chat" aria-label="Свернуть чат" title="Свернуть чат"></button><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
+	</svg></span><h1 id="title">Норм на связи</h1><button type="button" class="incident-open" id="incident-open" hidden title="Открыть форму" aria-label="Открыть форму регистрации события"></button><button type="button" class="iconbtn header-round" id="new-chat" aria-label="Новый чат" title="Новый чат"></button><span class="nav-divider" aria-hidden="true"></span><button type="button" class="iconbtn header-round" id="resize-chat" aria-label="Свернуть чат" title="Свернуть чат"></button><button class="iconbtn close" id="close" aria-label="Закрыть чат"></button></header>
 <div class="history-layer" id="history-layer" hidden><button type="button" class="history-scrim" id="history-scrim" aria-label="Закрыть историю"></button><aside class="history-drawer" id="history-drawer" aria-label="История диалогов"><div class="history-head"><h2 id="history-heading">Диалоги</h2><button class="iconbtn header-round" type="button" id="history-close" aria-label="Закрыть историю"></button></div><div id="history-body" class="history-body"></div><footer id="history-footer" class="history-footer"></footer></aside></div>
 <div class="scroll-region" id="scroll-region"><section class="stage" id="stage" aria-label="Область диалога" aria-live="polite"><div class="placeholder">Placeholder</div></section>
 <div class="scroll-fade scroll-fade-top" aria-hidden="true"></div><div class="scroll-fade scroll-fade-bottom" aria-hidden="true"></div><div class="scroll-controls"><button type="button" class="jump-latest" id="jump-latest" aria-label="К последнему сообщению" title="К последнему сообщению" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5"/></svg><span class="jump-activity" aria-hidden="true"><i></i><i></i><i></i></span></button><div class="sticky-anchor" id="sticky-anchor" hidden></div></div></div><form class="composer" id="composer"><div class="files" id="files" hidden></div><textarea id="prompt" rows="1" maxlength="4000" aria-label="Сообщение" placeholder="Спросите что угодно, или введите / для выбора навыков" aria-controls="skills-menu" aria-autocomplete="list"></textarea>
@@ -801,4 +806,17 @@ function sentFileCards(parent,attachments){if(!attachments.length)return;const l
 seedHistory();
 
 const initialDemo=new URLSearchParams(location.search).get('demo')||'';$('demo-picker').value=['conversation','formats','formats-neutral','rich'].includes(initialDemo)?initialDemo:'';startDemo($('demo-picker').value);
+</script>
+<script type="module">
+const slot=document.getElementById('header-mascot');
+if(slot && new URLSearchParams(location.search).get('mascot')!=='0'){
+  try{
+    await import('https://hoseantonio85-art.github.io/norm-mascot/lib/norm-mascot.js');
+    const mascot=document.createElement('norm-mascot');
+    mascot.setAttribute('size','40');
+    mascot.addEventListener('mascot-ready',()=>slot.classList.add('is-ready'));
+    mascot.addEventListener('mascot-error',()=>{slot.classList.remove('is-ready');mascot.remove();});
+    slot.appendChild(mascot);
+  }catch(error){console.warn('Norm mascot unavailable; keeping original logo.',error);}
+}
 </script></body></html>
