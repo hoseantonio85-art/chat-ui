@@ -538,7 +538,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 .header-mascot.show-mascot .header-mascot-back{opacity:1}
 /* Hover V2: the existing 40px optical slot receives mouse hover only. */
 @media (any-hover:hover) and (any-pointer:fine){.header-mascot.show-mascot{pointer-events:auto}}
-.header-mascot-back>norm-mascot{position:absolute;max-width:none;flex:none;left:var(--mascot-left,-7px);top:var(--mascot-top,-7px)}
+.header-mascot-back>.header-reactions-host,.header-mascot-back>norm-mascot{position:absolute;max-width:none;flex:none;left:var(--mascot-left,-7px);top:var(--mascot-top,-7px)}
 </style></head><body>
 <div class="host" aria-hidden="true"><aside class="side"><div style="width:36px;height:36px;background:#21b88d;border-radius:10px;display:grid;place-items:center;color:white;font-size:22px">◇</div><span>▥</span><span class="spacer"></span><span>⌂</span><span>ϟ</span><span>◎</span><span>▥</span><span class="spacer"></span><span>МЕ</span><span>♧</span><span>›</span></aside><section class="dashboard"><h1>Управление операционными рисками</h1><p>Обзор показателей</p><div class="cards"><div>Уровень риска</div><div>События</div><div>Лимиты</div></div></section></div>
 <button class="reopen" id="reopen" hidden>Открыть Норм</button>
@@ -583,7 +583,7 @@ let selected=null,files=[],menuMode=null,range=null,active=0,visible=[],busy=fal
 const prompt=$('prompt'),menu=$('skills-menu'),trigger=$('trigger'),chip=$('chip'),stage=$('stage');
 function skillIcon(s,menuItem=false){const glyph=menuItem&&s.glyph?'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+groupGlyphs[s.glyph]+'</svg>':sourceIcon('spark',16,s.children?'currentColor':'white');return '<span class="skill-icon" style="background:'+(menuItem&&s.tint?s.tint:s.color)+';color:'+(menuItem&&s.tint?s.color:'white')+'">'+glyph+'</span>'}
 function renderChip(){$('selection').hidden=!selected;if(selected){chip.innerHTML=skillIcon(selected)+'<span>'+selected.title+'</span><button type="button" aria-label="Убрать навык">'+icon('x',15)+'</button>';chip.querySelector('button').onclick=()=>{selected=null;renderChip();prompt.focus();$('status').textContent='Навык убран'}}}
-function sync(){const follow=nearLatest();prompt.style.height='auto';prompt.style.height=Math.min(190,Math.max(38,prompt.scrollHeight))+'px';const send=$('send');const mode=busy?'stop':'send';if(send.dataset.mode!==mode){send.dataset.mode=mode;send.type=busy?'button':'submit';send.innerHTML=busy?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>':icon('up');send.setAttribute('aria-label',busy?'Остановить ответ':'Отправить');send.title=busy?'Остановить ответ':'Отправить'}send.disabled=!busy&&(!prompt.value.trim()&&!files.length);if(follow&&stage.classList.contains('has-messages'))scrollLatest();updateScrollChrome()}
+function sync(){const follow=nearLatest();prompt.style.height='auto';prompt.style.height=Math.min(190,Math.max(38,prompt.scrollHeight))+'px';const send=$('send');const mode=busy?'stop':'send';if(send.dataset.mode!==mode){send.dataset.mode=mode;send.type=busy?'button':'submit';send.innerHTML=busy?'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>':icon('up');send.setAttribute('aria-label',busy?'Остановить ответ':'Отправить');send.title=busy?'Остановить ответ':'Отправить';document.dispatchEvent(new CustomEvent('norm:thinking',{detail:{active:busy}}))}send.disabled=!busy&&(!prompt.value.trim()&&!files.length);if(follow&&stage.classList.contains('has-messages'))scrollLatest();updateScrollChrome()}
 function closeMenu(){menu.hidden=true;trigger.setAttribute('aria-expanded','false');prompt.removeAttribute('aria-activedescendant');trigger.removeAttribute('aria-activedescendant');menuMode=null;range=null;menuQuery='';keyboardMenu=false}
 function positionSkillMenu(){if(menu.hidden)return;const composer=$('composer').getBoundingClientRect(),anchor=trigger.getBoundingClientRect(),dialog=$('chat-modal').getBoundingClientRect();const mobile=window.innerWidth<=720||dialog.width<540;const width=mobile?composer.width:Math.min(470,dialog.width-32);const left=mobile?composer.left:Math.min(anchor.left,dialog.right-width-12);const topLimit=Math.max(dialog.top+8,window.visualViewport?.offsetTop||0);const bottom=mobile?composer.top-8:anchor.top-8;menu.style.width=Math.max(160,width)+'px';menu.style.left=Math.max(dialog.left+4,left)+'px';menu.style.maxHeight=Math.max(80,bottom-topLimit)+'px';menu.style.top=Math.max(topLimit,bottom-menu.offsetHeight)+'px'}
 function renderMenu(query=''){menuQuery=query;const q=query.trim().toLocaleLowerCase('ru');const match=x=>(x.title+' '+(x.desc||'')+' '+(x.aliases||'')).toLocaleLowerCase('ru').includes(q);const rows=skills.filter(match);const groups=skillGroups.map(g=>({g,children:g.children.filter(x=>!q||match(g)||match(x))})).filter(x=>x.children.length);visible=[];menu.replaceChildren();const heading=document.createElement('div');heading.className='menu-heading';heading.textContent='Навыки ассистента';heading.setAttribute('role','presentation');menu.append(heading);
@@ -766,7 +766,7 @@ function syncChatSize(){const small=compactRequested&&compactMedia.matches;const
 $('resize-chat').onclick=()=>{if(viewing){compactRequested=false;closeViewer();return;}const pos=captureChatPosition();closeMenu();closeHistory(false);compactRequested=!compactRequested;syncChatSize();restoreChatPosition(pos);positionSkillMenu()};
 compactMedia.addEventListener('change',()=>{const pos=captureChatPosition();syncChatSize();restoreChatPosition(pos);positionSkillMenu()});
 syncChatSize();
-function appendReactions(turn){if(turn.querySelector('.message-reactions'))return;const row=document.createElement('div');row.className='message-reactions';row.setAttribute('role','group');row.setAttribute('aria-label','Оценить ответ');for(const [kind,label] of [['like','Хороший ответ'],['dislike','Плохой ответ']]){const b=document.createElement('button');b.type='button';b.className='reaction-button';b.dataset.reaction=kind;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed','false');b.title=label;b.innerHTML=navIcon(kind,20);b.onclick=()=>{const next=b.getAttribute('aria-pressed')!=='true';row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&next)))};row.append(b)}turn.append(row)}
+function appendReactions(turn){if(turn.querySelector('.message-reactions'))return;const row=document.createElement('div');row.className='message-reactions';row.setAttribute('role','group');row.setAttribute('aria-label','Оценить ответ');for(const [kind,label] of [['like','Хороший ответ'],['dislike','Плохой ответ']]){const b=document.createElement('button');b.type='button';b.className='reaction-button';b.dataset.reaction=kind;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed','false');b.title=label;b.innerHTML=navIcon(kind,20);b.onclick=()=>{const next=b.getAttribute('aria-pressed')!=='true';row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&next)));if(kind==='like'&&next)document.dispatchEvent(new CustomEvent('norm:like'))};row.append(b)}turn.append(row)}
 function sentFileCards(parent,attachments){if(!attachments.length)return;const list=document.createElement('div');list.className='sent-files';attachments.forEach(file=>{const b=document.createElement('button');b.type='button';b.className='sent-file';b.title='Скачать '+file.name;b.setAttribute('aria-label',b.title);b.innerHTML=sourceIcon('file',24);const copy=document.createElement('span');copy.className='sent-file-copy';appendText(copy,'span','sent-file-name',file.name);appendText(copy,'small','sent-file-size',file.size>=1048576?(file.size/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(file.size/1024))+' КБ');b.append(copy);b.insertAdjacentHTML('beforeend',icon('download',16));b.onclick=()=>downloadBlob(file,file.name);list.append(b)});parent.append(list)}
 
 seedHistory();
@@ -777,42 +777,33 @@ const initialDemo=new URLSearchParams(location.search).get('demo')||'';$('demo-p
 const slot=document.getElementById('header-mascot');
 const base='https://hoseantonio85-art.github.io/norm-mascot/';
 const back=slot?.querySelector('.header-mascot-back');
-// S preset: fixed optical calibration from the generated 96px frames.
-function applyOpticalFit(mascot){
-  const target=slot.clientWidth||40;
-  const size=Math.round(target*96/72);
-  mascot.setAttribute('size',String(size));
-  back.style.setProperty('--mascot-left',((target-size)/2)+'px');
-  back.style.setProperty('--mascot-top',((target-size)/2)+'px');
-  slot.dataset.opticalSize=String(size);
-  slot.dataset.targetSize=String(target);
-  slot.dataset.mascotPreset='s';
-}
 if(slot&&back){
   slot.dataset.mascotStatus='loading-module';
+  let norm=null,pendingLike=false,thinking=document.getElementById('send').dataset.mode==='stop';
+  document.addEventListener('norm:thinking',e=>{thinking=!!e.detail.active;norm?.setThinking(thinking)});
+  document.addEventListener('norm:like',()=>{if(norm)norm.like();else pendingLike=true});
+  const host=document.createElement('span');host.className='header-reactions-host';back.append(host);
+  function fit(){
+    const target=slot.clientWidth||40,size=Math.round(target*96/72);
+    host.style.width=size+'px';host.style.height=size+'px';
+    back.style.setProperty('--mascot-left',((target-size)/2)+'px');back.style.setProperty('--mascot-top',((target-size)/2)+'px');
+    slot.dataset.opticalSize=String(size);slot.dataset.targetSize=String(target);slot.dataset.mascotPreset='s';norm?.setSize(size);return size;
+  }
+  const size=fit(),resizeObserver=new ResizeObserver(fit);resizeObserver.observe(slot);
+  const show=status=>{slot.classList.add('show-mascot');slot.dataset.mascotStatus=status};
+  host.addEventListener('norm-idle-ready',()=>show('idle-fallback'));
+  host.addEventListener('norm-ready',()=>show('reactions-ready'));
+  host.addEventListener('norm-state-change',e=>{slot.dataset.mascotState=e.detail.state});
+  host.addEventListener('norm-error',e=>{slot.dataset.mascotStatus='reaction-fallback';console.warn('Norm reactions unavailable; keeping idle or logo.',e.detail.message)});
+  host.addEventListener('norm-idle-error',()=>{if(!slot.classList.contains('show-mascot'))slot.dataset.mascotStatus='idle-asset-error'});
   try{
-    await import(base+'lib/norm-mascot.js?v=s1');
-    const mascot=document.createElement('norm-mascot');
-    mascot.setAttribute('preset','s');
-    mascot.setAttribute('loop','pingpong');
-    applyOpticalFit(mascot);
-    const resizeObserver=new ResizeObserver(()=>applyOpticalFit(mascot));
-    resizeObserver.observe(slot);
-    mascot.addEventListener('mascot-ready',()=>{
-      applyOpticalFit(mascot);
-      slot.classList.add('show-mascot');
-      slot.dataset.mascotStatus='mascot';
-      // The library owns visibility and reduced-motion behavior; no flip or idle timer.
-      // Independent opt-in hover patch; idle and fallback remain usable if it fails.
-      import(base+'lib/norm-hover.js?v=2').then(({attachHover})=>attachHover(mascot,{target:slot,preset:'s'})).then(()=>{slot.dataset.hoverStatus='ready'}).catch(error=>{slot.dataset.hoverStatus='unavailable';console.warn('Norm hover unavailable; idle remains active.',error)});
-    },{once:true});
-    mascot.addEventListener('mascot-error',()=>{
-      slot.classList.remove('show-mascot');slot.dataset.mascotStatus='asset-error';
-      mascot.remove();resizeObserver.disconnect();
-    },{once:true});
-    slot.dataset.mascotStatus='loading-assets';
-    back.appendChild(mascot);
-    if(typeof mascot.prepare==='function')void mascot.prepare();
-  }catch(error){slot.dataset.mascotStatus='module-error';console.warn('Norm mascot unavailable; keeping original logo.',error);}
+    const {mountNormReactions}=await import(base+'lib/norm-reactions.js?v=1');
+    norm=mountNormReactions(host,{preset:'s',size:fit(),target:slot,activityTarget:document.getElementById('chat-modal'),sleepAfterMs:30000,loveDurationMs:4700,initialThinking:thinking});
+    slot.dataset.mascotState=norm.getState();
+    if(pendingLike)norm.like();
+  }catch(error){
+    slot.dataset.mascotStatus='module-error';resizeObserver.disconnect();host.remove();console.warn('Norm reactions module unavailable; keeping original logo.',error);
+  }
+  window.addEventListener('pagehide',e=>{if(!e.persisted){norm?.destroy();resizeObserver.disconnect()}});
 }
 </script></body></html>
