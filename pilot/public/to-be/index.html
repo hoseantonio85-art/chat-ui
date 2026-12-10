@@ -796,7 +796,7 @@ if(slot&&back){
   host.addEventListener('norm-error',e=>{slot.dataset.mascotStatus='reaction-fallback';console.warn('Norm reactions unavailable; keeping idle or logo.',e.detail.message)});
   host.addEventListener('norm-idle-error',()=>{if(!slot.classList.contains('show-mascot'))slot.dataset.mascotStatus='idle-asset-error'});
   try{
-    const {mountNormReactions}=await import(base+'lib/norm-reactions.js?v=1');
+    const {mountNormReactions}=await import(base+'lib/norm-reactions.js?v=2');
     norm=mountNormReactions(host,{preset:'s',size:fit(),target:slot,activityTarget:document.getElementById('chat-modal'),sleepAfterMs:30000,loveDurationMs:4700,initialThinking:thinking});
     slot.dataset.mascotState=norm.getState();
     if(pendingLike)norm.like();
