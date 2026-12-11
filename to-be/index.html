@@ -801,7 +801,7 @@ function syncHomeAvailability(){const open=!$('scrim').hidden;const compact=$('s
 function openHomeChat(focus=true){const wasHidden=$('scrim').hidden;$('scrim').hidden=false;if(wasHidden){compactRequested=false;syncChatSize()}activeThread.unread=false;refreshHistory();syncHomeAvailability();updateScrollChrome();if(focus)prompt.focus({preventScroll:true})}
 function closeToHome(focus=true){closeHistory(false);closeViewer(false);closeMenu();$('scrim').hidden=true;syncHomeAvailability();if(focus)$('reopen').focus({preventScroll:true})}
 $('close').onclick=()=>closeToHome();
-$('reopen').onclick=()=>openHomeChat();
+$('reopen').onclick=()=>{openHomeChat(false);createThread()};
 sync();
 function fitViewport(){const viewport=window.visualViewport;const height=viewport&&Math.abs(viewport.scale-1)<.01?viewport.height:window.innerHeight;const top=viewport&&Math.abs(viewport.scale-1)<.01?viewport.offsetTop:0;const root=document.documentElement;const nearBottom=stage.scrollHeight-stage.scrollTop-stage.clientHeight<60;root.style.setProperty('--viewport-height',height+'px');root.style.setProperty('--viewport-top',top+'px');requestAnimationFrame(()=>{if(nearBottom)scrollLatest();updateSticky();positionSkillMenu()})}
 window.addEventListener('resize',fitViewport,{passive:true});window.visualViewport?.addEventListener('resize',fitViewport,{passive:true});window.visualViewport?.addEventListener('scroll',fitViewport,{passive:true});fitViewport();
