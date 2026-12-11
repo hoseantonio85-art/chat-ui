@@ -800,7 +800,26 @@ function sentFileCards(parent,attachments){if(!attachments.length)return;const l
 /* One shared empty state for the initial chat, new chats and reset scenarios.
    All shortcuts reuse the existing skill objects and composer selection. */
 function updateWelcomeSelection(){const root=$('welcome-skills');if(!root)return;root.querySelectorAll('[data-welcome-skill]').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.welcomeSkill===selected?.id)))}
-function renderWelcome(){const root=$('welcome-skills');root.replaceChildren();for(const id of ['risk-review','analyst','vnd-check']){const skill=skills.find(item=>item.id===id);if(!skill)continue;const card=btn('',()=>choose(skill),'welcome-card');card.dataset.welcomeSkill=skill.id;card.setAttribute('aria-pressed','false');card.innerHTML=skillIcon(skill,true);const copy=document.createElement('span');copy.className='welcome-card-copy';appendText(copy,'span','welcome-card-title',skill.title);appendText(copy,'span','welcome-card-desc',skill.desc);card.append(copy);root.append(card)}updateWelcomeSelection()}
+/* A welcome shortcut starts a real demo thread with an assistant-first message.
+   Keep the skill selected for the user's next request; never invent a user message. */
+const welcomeSkillGreetings={
+ 'risk-review':{title:'Давайте разберёмся с рисками',text:'Я помогу выявить операционные риски, оценить их и предложить меры контроля.',question:'Что будем анализировать — компанию, процесс или новый проект?'},
+ 'analyst':{title:'Давайте разберём данные',text:'Я помогу найти закономерности, сравнить показатели и подготовить выводы в удобном формате.',question:'Какие данные или показатели хотите проанализировать? Можете приложить файл.'},
+ 'vnd-check':{title:'Давайте проверим документ',text:'Я помогу сверить внутренний нормативный документ с требованиями выбранного стандарта и найти возможные отклонения.',question:'Прикрепите документ и укажите стандарт, по которому его нужно проверить.'}
+};
+function startWelcomeSkill(skill){
+ if(busy||stage.classList.contains('has-messages'))return;
+ const greeting=welcomeSkillGreetings[skill.id];if(!greeting)return;
+ closeMenu();selected=skill;activeThread.title=skill.title;activeThread.updatedAt=Date.now();activeThread.skill=skill;
+ const body=assistantText('',false);
+ appendText(body,'h2','answer-title',greeting.title);
+ appendText(body,'p','answer-text',greeting.text);
+ appendText(body,'p','answer-text',greeting.question);
+ renderChip();sync();refreshHistory();scrollLatest();
+ $('status').textContent='Начат диалог: '+skill.title;
+ body.tabIndex=-1;body.focus({preventScroll:true});
+}
+function renderWelcome(){const root=$('welcome-skills');root.replaceChildren();for(const id of ['risk-review','analyst','vnd-check']){const skill=skills.find(item=>item.id===id);if(!skill)continue;const card=btn('',()=>startWelcomeSkill(skill),'welcome-card');card.dataset.welcomeSkill=skill.id;card.setAttribute('aria-pressed','false');card.innerHTML=skillIcon(skill,true);const copy=document.createElement('span');copy.className='welcome-card-copy';appendText(copy,'span','welcome-card-title',skill.title);appendText(copy,'span','welcome-card-desc',skill.desc);card.append(copy);root.append(card)}updateWelcomeSelection()}
 renderWelcome();
 seedHistory();
 
