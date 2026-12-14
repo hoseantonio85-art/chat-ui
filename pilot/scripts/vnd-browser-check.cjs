@@ -137,9 +137,10 @@ require('node:fs').mkdirSync(output, {recursive:true});
     assert.deepEqual(errors,[]);
     for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
       await page.setViewportSize(viewport);
-      await page.goto(origin+'/to-be/?entry=home&achievement=1');
+      const response=await page.goto(origin+'/to-be/index.html?entry=home&achievement=1');
+      assert.ok(response?.ok(), 'TO-BE HTML unavailable: '+response?.status());
       const award=page.locator('#nh-award');
-      await award.waitFor({state:'visible'});
+      try { await award.waitFor({state:'visible'}); } catch (e) { console.error('Hub popup diagnostics',JSON.stringify({url:page.url(),title:await page.title(),errors,dom:await page.evaluate(()=>({hub:!!document.getElementById('nh-root'),award:document.getElementById('nh-award')?.hidden,scrim:document.getElementById('scrim')?.hidden,script:[...document.scripts].map(x=>x.src).filter(Boolean)}))})); await page.screenshot({path:path.join(output,'hub-award-error-'+viewport.width+'.png')}); throw e; }
       assert.ok(await award.getByText('Охотник на риски',{exact:true}).isVisible());
       const rect=await award.boundingBox();
       assert.ok(rect && rect.x>=0 && rect.x+rect.width<=viewport.width+1,JSON.stringify(rect));
@@ -147,6 +148,9 @@ require('node:fs').mkdirSync(output, {recursive:true});
       await award.locator('.nh-award-main').click();
       await page.locator('#nh-root [data-medal="risk-hunter"].nh-new-medal').waitFor();
       assert.ok(await page.locator('#nh-root .nh-level-banner').getByText('Зоркий аналитик',{exact:true}).isVisible());
+      await page.locator('#nh-root .nh-level-banner [data-go="titles"]').click();
+      assert.equal(await page.locator('#nh-root .nh-title-card').count(),4);
+      assert.ok(await page.locator('#nh-root .nh-title-card.current').getByText('Зоркий аналитик',{exact:true}).isVisible());
       await page.locator('.home-avatar').click();
       const menu=page.locator('#nh-pop');
       await menu.getByText('Зоркий аналитик',{exact:true}).waitFor();
