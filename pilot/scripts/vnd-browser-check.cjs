@@ -135,6 +135,28 @@ require('node:fs').mkdirSync(output, {recursive:true});
     const broken=await page.locator('img').evaluateAll(images=>images.filter(img=>!img.complete || !img.naturalWidth).map(img=>img.src));
     assert.deepEqual(broken,[]);
     assert.deepEqual(errors,[]);
+    for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+      await page.setViewportSize(viewport);
+      await page.goto(origin+'/to-be/?entry=home&achievement=1');
+      const award=page.locator('#nh-award');
+      await award.waitFor({state:'visible'});
+      assert.ok(await award.getByText('Охотник на риски',{exact:true}).isVisible());
+      const rect=await award.boundingBox();
+      assert.ok(rect && rect.x>=0 && rect.x+rect.width<=viewport.width+1,JSON.stringify(rect));
+      await page.screenshot({path:path.join(output,'hub-award-'+viewport.width+'.png')});
+      await award.locator('.nh-award-main').click();
+      await page.locator('#nh-root [data-medal="risk-hunter"].nh-new-medal').waitFor();
+      assert.ok(await page.locator('#nh-root .nh-level-banner').getByText('Зоркий аналитик',{exact:true}).isVisible());
+      await page.locator('.home-avatar').click();
+      const menu=page.locator('#nh-pop');
+      await menu.getByText('Зоркий аналитик',{exact:true}).waitFor();
+      await menu.locator('[data-replay]').click();
+      await award.waitFor({state:'visible'});
+      await award.locator('.nh-award-close').click();
+      await award.waitFor({state:'hidden'});
+      assert.ok(await page.locator('.home-avatar').evaluate(el=>el.classList.contains('nh-award-unread')));
+    }
+    assert.deepEqual(errors,[]);
     console.log('VND entries, dismissal, supplied query, root and scenario map passed.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
