@@ -686,8 +686,11 @@ button.home-bell{padding:0;border:0;flex-shrink:0}
 .csi-pick:focus-visible,.csi-line button:focus-visible,.csi-link:focus-visible{outline:2px solid #09856a}
 .csi-face{width:38px;height:38px;max-width:100%;object-fit:contain;transition:transform .23s cubic-bezier(.2,1.7,.45,1);transform-origin:50% 75%}
 .csi-receipt .csi-face{width:30px;height:30px}
-.csi-comment{font-size:14px;color:#5a6874}
-.csi-link{font:inherit;font-size:14px;font-weight:500;cursor:pointer;background:transparent;color:#08765a;border:0;padding:6px 0}
+.csi-box:only-child{margin-top:0}
+.csi-box .csi-receipt{margin:0;color:inherit;font:inherit}
+.csi-box .csi-face{flex-shrink:0}
+.csi-link{display:block;width:fit-content;font:inherit;font-size:14px;line-height:20px;cursor:pointer;background:transparent;color:#65717e;border:0;padding:9px 0}
+.csi-box .csi-scale{display:grid}
 .csi-link:hover{text-decoration:underline}
 .assistant-turn .answer-plain strong{font-weight:700}
 @media(hover:hover){.csi-pick:hover{background:#fff;box-shadow:0 3px 9px #163a3710}.csi-pick:hover .csi-face{transform:translateY(-3px) rotate(-6deg) scale(1.17)}}
@@ -858,7 +861,7 @@ viewerClose.onclick=()=>closeViewer();
 splitMedia.addEventListener('change',()=>{syncChatSize();if(viewing){syncViewerMode();if(!splitMedia.matches&&!viewer.contains(document.activeElement))viewerClose.focus({preventScroll:true});updateSticky()}});
 document.addEventListener('keydown',e=>{if(!viewing)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeViewer();return}if(e.key==='Tab'&&!splitMedia.matches){const focusable=[...viewer.querySelectorAll('button:not(:disabled),[tabindex="0"]')];const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}},true);
 function showRich(){const body=assistantText('');appendText(body,'p','answer-text','Вот потери по месяцам, в тыс. ₽.');lossTable(body);lossChart(body);appendText(body,'p','answer-text','Самые высокие совокупные потери — в феврале. Рекомендую проверить причины отклонения и действующие контроли.');appendText(body,'p','answer-note','Демонстрационные данные · таблица и график используют один набор значений.');scrollLatest()}
-function resetDemo(){activeThread.csi=null;closeViewer(false);cancelThreadRun(activeThread);activeThread.flow=null;activeThread.nodes=[];activeThread.updatedAt=Date.now();runGeneration++;busy=false;clearPrompt();flow=null;stage.querySelectorAll('.message,.assistant-turn').forEach(e=>e.remove());stage.classList.remove('has-messages');prompt.value='';selected=null;files=[];closeMenu();renderChip();renderFiles();scrollLatest()}
+function resetDemo(){activeThread.csi=null;activeThread.ratings=[];closeViewer(false);cancelThreadRun(activeThread);activeThread.flow=null;activeThread.nodes=[];activeThread.updatedAt=Date.now();runGeneration++;busy=false;clearPrompt();flow=null;stage.querySelectorAll('.message,.assistant-turn').forEach(e=>e.remove());stage.classList.remove('has-messages');prompt.value='';selected=null;files=[];closeMenu();renderChip();renderFiles();scrollLatest()}
 function startDemo(name){resetDemo();activeThread.demo=name;if(['csi','vnd-csi'].includes(name))return csiDemo(name);activeThread.incident=false;activeThread.title=({conversation:'Анализ рисков компании LEGO',formats:'Сводка по операционным рискам','formats-neutral':'Сводка без рекомендаций',rich:'Финансовые показатели'})[name]||'Новый диалог';refreshHistory();if(name==='conversation'){prompt.value='Проанализируй операционные риски для компании LEGO';selected=skills.find(s=>s.id==='risk-review');renderChip();sync();$('composer').requestSubmit()}else if(name==='formats'||name==='formats-neutral'){startFormats(true,name==='formats')}else if(name==='rich'){msg('user','Покажи потери по месяцам: таблицу, график и краткий отчёт.');showRich()}else prompt.focus();refreshHistory()}
 $('demo-picker').onchange=e=>{const name=e.target.value;closePrototypeTools(false);const url=new URL(location.href);if(name)url.searchParams.set('demo',name);else url.searchParams.delete('demo');history.replaceState(null,'',url);openHomeChat(false);startDemo(name)};$('restart').onclick=()=>{closePrototypeTools(false);openHomeChat(false);startDemo($('demo-picker').value)};
 $('composer').onsubmit=e=>{e.preventDefault();if($('send').disabled||busy)return;const skill=selected;if(skill?.id==='createIncident'){activeThread.incident=true;syncIncidentAction()}const bodyText=prompt.value.trim(),submittedFiles=[...files];const content=[bodyText,...files.map(f=>'📎 '+f.name)].filter(Boolean).join('\n');prompt.value='';files=[];selected=null;closeMenu();renderChip();renderFiles();prompt.focus();if(csiRoute(bodyText,skill,submittedFiles))return;if(routeFlow(content))return;msg('user',bodyText||(!submittedFiles.length?content:''),skill?'Навык: '+skill.title:'',submittedFiles);if(/сводк[ауи]|варианты выбора/i.test(content)&&!flow?.skipped){startFormats();return}if(/потер[иья]|график|таблиц/i.test(content)){showRich();return}respond(content,skill)};
@@ -1017,19 +1020,22 @@ function csiAsk(parent){
  const box=appendText(parent,'div','csi-box','');
  appendText(box,'div','answer-plain','Насколько вы довольны процессом проверки ВНД?');
  const row=appendText(box,'div','csi-scale','');row.setAttribute('role','group');row.setAttribute('aria-label','Оценка проверки ВНД от 1 до 5');
+ const survey=parent.childElementCount===1?parent.closest('.assistant-turn'):box;
+ const skip=btn('Пропустить',()=>{csiEnd();$('status').textContent='Опрос скрыт'},'csi-link');
+ box.append(skip);
  function rate(i){
-  box.remove();
-  const receipt=appendText(parent,'div','csi-receipt','');
-  receipt.setAttribute('role','status');
-  receipt.append(csiFace(i),['Спасибо за отзыв.','Спасибо, что поделились.','Спасибо за оценку!','Спасибо! Рады, что проверка помогла.','Ура! Спасибо за оценку.'][i]);
-  const link=btn(['Что пошло не так?','Где возникли сложности?','Что можно улучшить?','Что сделать удобнее?','Что понравилось?'][i],()=>{
-   link.remove();const hint=appendText(parent,'div','csi-comment','Напишите комментарий в чате. ');
-   hint.append(btn('Отмена',csiEnd,'csi-link'));activeThread.csi={controls:hint,comment:true};prompt.focus();scrollLatest()
-  },'csi-link');
-  link.title='Добавить комментарий';parent.append(link);activeThread.csi={controls:link};scrollLatest()
+  const record={score:i+1};
+  (activeThread.ratings??=[]).push(record);
+  box.replaceChildren();
+  const reply=appendText(box,'div','csi-receipt','');
+  reply.setAttribute('role','status');
+  reply.append(csiFace(i));
+  appendText(reply,'div','answer-plain',['Что пошло не так?','Где возникли сложности?','Что можно улучшить?','Что сделать удобнее?','Здорово! Что особенно понравилось?'][i]);
+  box.append(skip);
+  activeThread.csi={controls:survey,record,skip};scrollLatest()
  }
  csiLabels.forEach((label,i)=>{const b=btn('',()=>rate(i),'csi-pick');b.title=label;b.setAttribute('aria-label',(i+1)+' из 5. '+label);b.append(csiFace(i));row.append(b)});
- activeThread.csi={controls:box,rate};scrollLatest()
+ activeThread.csi={controls:survey,rate};scrollLatest()
 }
 function vndResult(clean=false){
  const body=clean?vndAnswer('Документ соответствует требованиям.'):vndAnswer('Нашёл одно расхождение',' со стандартом № 52-46.');
@@ -1042,11 +1048,20 @@ function vndSample(body){
 }
 function csiRoute(text,skill,uploads){
  const a=activeThread.csi;
- if(a?.rate&&/^(пропустить|пропусти|не сейчас)$/i.test(text)&&!skill&&!uploads.length){csiEnd();return true}
- if(a?.rate&&!skill&&!uploads.length&&/^[1-5]$/.test(text)){a.rate(Number(text)-1);return true}
- const comment=a?.comment&&!skill&&!uploads.length&&!/^(?:проверь|покажи|создай|проанализируй|найди|расскажи|сделай|составь|подготовь|сравни|проверка внд|csi$)/i.test(text);
+ const plain=!skill&&!uploads.length;
+ if((a?.rate||a?.record)&&plain&&/^(?:пропустить|пропусти(?: опрос)?|скрыть(?: опрос)?|не сейчас|без комментариев|не хочу|нет,? спасибо|скип)[.! ]*$/i.test(text)){csiEnd();return true}
+ if(a?.rate&&plain&&/^[1-5]$/.test(text)){a.rate(Number(text)-1);return true}
+ const newTask=/^(?:(?:а |теперь |пожалуйста,? |давай |можешь |нужно )*)(?:проверь|покажи|создай|проанализируй|найди|расскажи|сделай|составь|подготовь|сравни|открой|выведи|построй|рассчитай|объясни|сохрани|пришли|загрузи|проверка внд|сводк|график|таблиц|какие |сколько |где |как |что такое |csi$)|оценить проверку|оценить.{0,22}внд/i.test(text);
+ if(a?.record&&plain&&!newTask){
+  a.record.comment=text;a.skip.remove();activeThread.csi=null;
+  msg('user',text);const answer=stage.lastElementChild;
+  const thanks=assistantText('Спасибо за отзыв!',false);
+  thanks.append(btn('Скрыть опрос',()=>{
+   a.controls.remove();answer.remove();thanks.closest('.assistant-turn').remove();sync();updateScrollChrome()
+  },'csi-link'));
+  scrollLatest();return true
+ }
  csiEnd();
- if(comment){msg('user',text);assistantText('Спасибо! Добавил комментарий к оценке.',false);scrollLatest();return true}
  if(skill?.id==='vnd-check'||(!skill&&/проверь.*внд|проверка внд/i.test(text))){
   msg('user',text,'',uploads);
   if(uploads.length)vndResult(false);
