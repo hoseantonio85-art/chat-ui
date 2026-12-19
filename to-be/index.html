@@ -703,7 +703,7 @@ button.home-bell{padding:0;border:0;flex-shrink:0}
 .review-choices .review-action{text-align:left;white-space:normal;line-height:1.45;max-width:100%;border-radius:15px}
 .review-choices .review-action:not(:first-child){color:#475765;background:#f2f5f7}
 .review-choices .review-action:hover{background:#daf6ed;color:#065f49}
-.review-progress{color:#087958;font-size:15px}
+
 .review-details{margin:14px 0;border:1px solid #e6eaed;border-radius:16px;overflow:hidden;white-space:normal}
 .review-details summary{cursor:pointer;padding:13px 15px;font-weight:600;font-size:15px}
 .review-details .review-table{table-layout:fixed;width:100%;min-width:0}
@@ -786,21 +786,28 @@ function scrollLatest(){stage.scrollTop=stage.scrollHeight;updateScrollChrome()}
 $('jump-latest').onclick=()=>stage.scrollTo({top:stage.scrollHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 $('send').addEventListener('click',e=>{if(!busy)return;e.preventDefault();stopActiveResponse()});
 function waitForJob(job,ms){return new Promise(resolve=>{const timer=setTimeout(()=>{job.cancelWait=null;resolve()},ms);job.cancelWait=()=>{clearTimeout(timer);job.cancelWait=null;resolve()}})}
-function cancelThreadRun(t,visibleStop=false){t.reviewStop?.();t.reviewStop=null;t.finishReview=null;t.generation++;const job=t.job;t.job=null;t.running=false;t.unread=false;if(job){job.cancelWait?.();if(visibleStop){job.trace.classList.remove('running');job.list.querySelectorAll('.current').forEach(el=>{el.classList.remove('current');el.classList.add('interrupted')});job.label.textContent='Ответ остановлен';job.trace.setAttribute('data-stopped','true')}}}
+function cancelThreadRun(t,visibleStop=false){t.finishReview=null;t.generation++;const job=t.job;t.job=null;t.running=false;t.unread=false;if(job){job.cancelWait?.();if(visibleStop){job.trace.classList.remove('running');job.list.querySelectorAll('.current').forEach(el=>{el.classList.remove('current');el.classList.add('interrupted')});job.label.textContent='Ответ остановлен';job.trace.setAttribute('data-stopped','true')}}}
 function stopActiveResponse(){if(!busy||!activeThread.running)return;const follow=nearLatest();cancelThreadRun(activeThread,true);activeThread.updatedAt=Date.now();busy=false;sync();refreshHistory();if(follow)scrollLatest();updateSticky()}
 function appendText(parent,tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=text;parent.append(el);return el}
-async function respond(request,skill){
+async function runActivity(steps,render,foregroundOnly=false){
  const jobThread=activeThread;const generation=++jobThread.generation;jobThread.running=true;jobThread.unread=false;jobThread.updatedAt=Date.now();busy=true;sync();refreshHistory();stage.classList.add('has-messages');
  const turn=document.createElement('section');turn.className='assistant-turn';turn.setAttribute('aria-label','Ответ Норма');stage.append(turn);
  const trace=document.createElement('details');trace.className='activity running';turn.append(trace);
  const summary=document.createElement('summary');summary.innerHTML='<span class="activity-mark">'+activityLogo()+'</span><span class="activity-label" role="status"></span><span class="activity-chevron">'+icon('chev',14)+'</span>';trace.append(summary);
  const label=summary.querySelector('.activity-label');const list=document.createElement('ol');list.className='activity-steps';trace.append(list);const job={turn,trace,label,list,cancelWait:null};jobThread.job=job;
  trace.addEventListener('toggle',()=>{if(activeThread===jobThread&&trace.open&&stage.scrollHeight-stage.scrollTop-stage.clientHeight<140)scrollLatest()});
+ for(const [status,detail] of steps){const follow=activeThread===jobThread&&nearLatest();list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));label.textContent=status;appendText(list,'li','current',detail);if(follow)scrollLatest();else if(activeThread===jobThread)updateScrollChrome();await waitForJob(job,1900);if(generation!==jobThread.generation||!threads.includes(jobThread))return}
+ const follow=activeThread===jobThread&&nearLatest();list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));trace.classList.remove('running');label.textContent='Ход работы · '+steps.length+' шага';
+ const answer=document.createElement('div');answer.className='message bot';turn.append(answer);
+ if(foregroundOnly&&activeThread!==jobThread){
+  jobThread.finishReview=()=>{jobThread.finishReview=null;render(answer,turn);scrollLatest()};
+ }else render(answer,turn);
+  jobThread.job=null;jobThread.running=false;jobThread.unread=activeThread!==jobThread||$('scrim').hidden||document.visibilityState!=='visible';jobThread.updatedAt=Date.now();if(activeThread===jobThread){busy=false;sync();if(follow)scrollLatest();updateSticky()}refreshHistory()
+}
+function respond(request,skill){
  const lego=/lego|лего/i.test(request);
  const steps=lego?[['Анализирую запрос','Определение объекта и границ анализа'],['Изучаю возможные риски','Группировка потенциальных операционных рисков'],['Формирую ответ','Подготовка предварительных выводов']]:[['Анализирую запрос','Определение цели запроса'],[skill?'Подключаю навык «'+skill.title+'»':'Определяю подходящий способ работы',skill?'Демонстрация выбранного навыка':'Подбор подхода к задаче'],['Формирую ответ','Подготовка демонстрационного результата']];
- for(const [status,detail] of steps){const follow=activeThread===jobThread&&nearLatest();list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));label.textContent=status;appendText(list,'li','current',detail);if(follow)scrollLatest();else if(activeThread===jobThread)updateScrollChrome();await waitForJob(job,1900);if(generation!==jobThread.generation||!threads.includes(jobThread))return}
- const follow=activeThread===jobThread&&nearLatest();list.querySelectorAll('.current').forEach(el=>el.classList.remove('current'));trace.classList.remove('running');label.textContent='Ход работы · 3 шага';
- const answer=document.createElement('div');answer.className='message bot';turn.append(answer);
+ return runActivity(steps,(answer,turn)=>{
  if(skill?.id==='createIncident'){appendText(answer,'p','answer-text','Событие можно зарегистрировать в НОРМ. Нажмите «Открыть форму» и укажите, что произошло, когда это случилось и какие последствия известны.')}else if(lego){
  appendText(answer,'h2','answer-title','Операционные риски LEGO');
  appendText(answer,'p','answer-text','Для компании LEGO можно выделить несколько потенциальных направлений операционного риска, которые стоит рассмотреть в первую очередь.');
@@ -809,8 +816,10 @@ async function respond(request,skill){
  appendText(answer,'p','answer-text','Для оценки уровня каждого риска понадобятся данные о процессах, инцидентах и действующих мерах контроля.');
  }else{appendText(answer,'p','answer-text',skill?'Получил запрос. Использую навык «'+skill.title+'».':'Получил запрос. Навык не выбран — ассистент определит подходящий способ работы.');appendText(answer,'p','answer-text','В этом эксперименте можно оценить оформление ответа и раскрыть этапы работы над ним.')}
  appendText(answer,'p','answer-note','Демонстрационный ответ · без обращения к реальным источникам');
- appendReactions(turn);jobThread.job=null;jobThread.running=false;jobThread.unread=activeThread!==jobThread||$('scrim').hidden||document.visibilityState!=='visible';jobThread.updatedAt=Date.now();if(activeThread===jobThread){busy=false;sync();if(follow)scrollLatest();updateSticky()}refreshHistory()
+ appendReactions(turn);
+ });
 }
+
 
 const formatOptions=["Краткая сводка для команды","Подробный разбор с описанием рисков и рекомендациями","Справка для руководителя с выводами и следующими шагами"],sectionOptions=["Главные риски и возможные последствия","Инциденты и их причины","Меры контроля и план действий"],actionOptions=["Показать пример","Изменить состав","Закончить"],formatHistory=["Когда будет следующая встреча по рискам?","Встреча запланирована на четверг. На ней разберут события квартала и меры, по которым нужно принять решение.","Кто будет участвовать?","Команды платежей и закупок, а также специалисты по работе с подрядчиками.","Подготовь материалы так, чтобы все успели ознакомиться до встречи.","Соберу одну сводку для участников. Сначала уточним, какие процессы и события включить.","Нужно собрать сводку по операционным рискам за квартал.","Какие процессы включить? В последней сводке были платежи, поставки и работа с подрядчиками.","Да, оставь те же три процесса. Добавь события, которые повлияли на сроки.","В платежах был один сбой: часть операций прошла с задержкой. По поставкам были переносы сроков, связанные с подрядчиками.","Уточни, что уже сделали по сбою в платежах.","Команда восстановила обработку и добавила уведомление о росте очереди. Следующий шаг — проверить уведомление на тестовом сбое.","А по поставкам какие следующие шаги?","Ответственные сверят сроки по открытым заказам и согласуют, когда предупреждать команды о возможном переносе.","Хорошо. Собери это в одну сводку для встречи."];
 // Optional recommendation indices for this demonstration, not preselected values.
@@ -1019,8 +1028,7 @@ const fluentCsi=["iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAACXBIWXMAAAsTAA
 function csiFace(n){
  const f=document.createElement('img');f.className='csi-face';f.alt='';f.draggable=false;f.src='data:image/png;base64,'+fluentCsi[n];return f
 }
-function vndAnswer(key,detail=''){
- const body=assistantText('',false);
+function vndAnswer(key,detail='',body=assistantText('',false)){
  const p=appendText(body,'div','answer-plain','');
  appendText(p,'strong','',key);p.append(detail);return body
 }
@@ -1071,23 +1079,6 @@ function flowChoices(body,entries){
  entries.forEach(([label],i)=>bar.append(btn(label,()=>choose(i),'review-action')));
  t.csi={controls:bar,choose,entries};scrollLatest()
 }
-function runReview(labels,done){
- const t=activeThread,gen=++t.generation;
- const body=assistantText('',false);
- const status=appendText(body,'div','review-progress',labels[0]);status.setAttribute('role','status');
- t.running=busy=true;sync();refreshHistory();scrollLatest();
- let step=0;
- const timer=setInterval(()=>{
-  if(t.generation!==gen){clearInterval(timer);return}
-  if(++step<labels.length){status.textContent=labels[step];return}
-  clearInterval(timer);t.reviewStop=null;t.running=false;t.updatedAt=Date.now();
-  status.textContent='Готово';status.classList.remove('review-progress');
-  t.finishReview=()=>{t.finishReview=null;body.closest('.assistant-turn').remove();busy=false;sync();done();scrollLatest()};
-  if(t===activeThread)t.finishReview();else t.unread=true;
-  refreshHistory()
- },1050);
- t.reviewStop=()=>{clearInterval(timer);status.textContent='Проверка остановлена';status.classList.remove('review-progress')}
-}
 function vndSample(body){
  activeThread.review={phase:'upload',clean:activeThread.demo==='vnd-clean'};
  flowChoices(body,[['Взять демодокумент',()=>chooseStandard('Положение об управлении рисками.docx'),'Проверьте «Положение об управлении рисками.docx»']])
@@ -1100,7 +1091,11 @@ function chooseStandard(file){
 }
 function checkVnd(again){
  const r=activeThread.review;r.phase='checking';
- runReview([again?'Проверяю новую редакцию…':'Сопоставляю разделы документа…','Сверяю требования к лимитам и полномочиям…',again?'Проверяю, устранены ли замечания…':'Готовлю рекомендации…'],()=>{
+ return runActivity([
+  [again?'Проверяю новую редакцию':'Сопоставляю документы',again?'Сравнение новой редакции с замечаниями к предыдущей версии':'Выбранный документ для сверки — '+standardsVnd[r.standard]],
+  ['Сверяю требования','Проверка порядка согласования лимитов и уровней эскалации'],
+  [again?'Проверяю исправления':'Подвожу итоги',again?'Повторная сверка пунктов 6.1 и 5.1–5.3':'Подготовка заключения по результатам проверки']
+ ],answer=>{
   const number=r.standard===3?' № 5246':'';
   function table(body,title,heading,rows,open){
    const d=appendText(body,'details','review-details','');d.open=open;
@@ -1114,17 +1109,17 @@ function checkVnd(again){
   }
   if(!again&&!r.clean){
    r.phase='correct';
-   const b=vndAnswer('Нашёл два отклонения.',' В п. 6.1 не хватает порядка согласования лимитов, а в пп. 5.1–5.3 не указано, кто принимает решение и когда передаёт вопрос выше.');
+   const b=vndAnswer('Нашёл два отклонения.',' В п. 6.1 не хватает порядка согласования лимитов, а в пп. 5.1–5.3 не указано, кто принимает решение и когда передаёт вопрос выше.',answer);
    appendText(b,'div','csi-note','Сверка с документом «'+standardsVnd[r.standard]+'» · демопример');
    table(b,'Отклонения · 2','Что нужно исправить',referenceRows.slice(0,2),true);
    table(b,'Рекомендации · 5','Что можно дополнить',referenceRows.slice(2,7),false);
    appendText(b,'p','answer-text','Прикрепите исправленную версию. Повторно выбирать стандарт не придётся.');
    flowChoices(b,[['Проверить исправленный пример',()=>{r.file='Положение об управлении рисками — ред. 2.docx';checkVnd(true)},'Загрузил исправленный пример. Проверьте ещё раз.']]);return
   }
-  const b=vndAnswer('Документ соответствует требованиям.',again?' Оба замечания устранены. Теперь указаны порядок согласования лимитов и уровни эскалации.':' Отклонений от выбранного группового документа не найдено.');
+  const b=vndAnswer('Документ соответствует требованиям.',again?' Оба замечания устранены. Теперь указаны порядок согласования лимитов и уровни эскалации.':' Отклонений от выбранного группового документа не найдено.',answer);
   if(again)table(b,'Результат повторной проверки · 2','Что изменилось',referenceRows.slice(7),false);
   askFolder(b)
- })
+ },true)
 }
 function askFolder(b){
  const r=activeThread.review;r.phase='save';
@@ -1139,15 +1134,19 @@ function saveReview(folder){
  csiAsk(vndAnswer('Документ сохранён.',' В демоверсии «'+r.file+'» находится в базе знаний в папке «'+folder+'».'))
 }
 function runAnalyst(){
- runReview(['Считаю прямые и косвенные потери…','Сравниваю месяцы…'],()=>{
-  const b=vndAnswer('Пик потерь — в феврале.',' За январь–апрель потери составили 3,105 млн ₽. На февраль пришлось 1,21 млн ₽ — почти 39% общей суммы.');
+ return runActivity([
+  ['Считаю потери','Суммирование прямых и косвенных потерь за январь–апрель'],
+  ['Сравниваю месяцы','Определение пикового месяца и вклада каждого вида потерь'],
+  ['Готовлю отчёт','Подготовка таблицы, графика и выводов']
+ ],answer=>{
+  const b=vndAnswer('Пик потерь — в феврале.',' За январь–апрель потери составили 3,105 млн ₽. На февраль пришлось 1,21 млн ₽ — почти 39% общей суммы.',answer);
   lossTable(b);lossChart(b);
   const p=appendText(b,'p','answer-text','');appendText(p,'strong','','Что изменилось в феврале?');
   p.append(' По сравнению с январём косвенные потери выросли с 415 до 810 тыс. ₽, а прямые снизились на 10 тыс. ₽. Весь прирост объясняется косвенными потерями.');
   appendText(b,'p','answer-text','В марте сумма снизилась до 390 тыс. ₽. В апреле снова выросла до 680 тыс. ₽. Чтобы понять причину, стоит сравнить крупнейшие события февраля и апреля.');
   appendText(b,'div','csi-note','Демонстрационные данные · январь–апрель');
   csiAsk(b,'analyst')
- })
+ },true)
 }
 
 function csiQuestion({score,service}){
