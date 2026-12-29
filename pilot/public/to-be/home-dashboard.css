@@ -9,7 +9,6 @@
 .rd-amount b{font-size:20px;color:#24292e}
 .rd-limit-list p{font-size:12px;line-height:16px;margin:7px 0 0}
 .rd-limit-list svg{width:92px;height:auto}
-.rd-objects{margin-top:66px}
 .rd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
 .rd-bar h2{margin:0}
 .rd-switch{position:relative;flex:none}
@@ -19,10 +18,10 @@
 .rd-years span{display:block;color:#616b74;font-size:12px;font-weight:600;line-height:24px;padding:0 9px;border-radius:22px}
 .rd-years input:checked+span{background:white;color:#1d252a;box-shadow:0 1px 4px #18242b14}
 .rd-years input:focus-visible+span{outline:2px solid #16876d;outline-offset:1px}
-/* Report callout: 173 × 56 at 1×. Keep the pointer and the pivot together. */
-.rd-switch{--hint-width:173px;--anchor:26px}
+/* Overlay the preceding cards without reserving any space in the layout. */
+.rd-switch{--hint-width:148px;--anchor:26px}
 #rd-hint:not([hidden]){
-  position:absolute;bottom:calc(100% + 9px);right:calc(var(--anchor) - var(--hint-width)/2);
+  position:absolute;z-index:2;bottom:calc(100% + 9px);right:calc(var(--anchor) - var(--hint-width)/2);
   width:var(--hint-width);min-height:56px;padding:12px 0;display:grid;place-items:center;
   color:#fff;background:linear-gradient(99deg,#32d5a7,#32d583);border-radius:11px;
   font-size:12px;line-height:16px;font-weight:700;text-align:center;
@@ -52,13 +51,13 @@
   6.2%{transform:rotate(-.8deg)}
 }
 @media(max-width:1499px){
-  .rd-switch{--hint-width:140px;--anchor:calc(50% + 3px)}
+  .rd-switch{--hint-width:128px;--anchor:50%}
 }
 @media(max-width:1699px){
-  .is-rail-expanded .rd-switch{--hint-width:140px;--anchor:calc(50% + 3px)}
+  .is-rail-expanded .rd-switch{--hint-width:128px;--anchor:50%}
 }
 @media(max-width:600px){
-  .rd-switch,.is-rail-expanded .rd-switch{--hint-width:130px;--anchor:calc(50% + 9px)}
+  .rd-switch,.is-rail-expanded .rd-switch{--hint-width:118px;--anchor:calc(50% + 5px)}
   #rd-hint:not([hidden]){font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#rd-hint:not([hidden]){animation:none}}
@@ -146,7 +145,6 @@
  .rd-limit-list svg{width:74px}
  .rd-limit-list h3{margin-bottom:8px}
  .rd-amount{flex-direction:row}
- .rd-objects,.is-rail-expanded .rd-objects{margin-top:72px}
  .rd-bar{margin-bottom:16px;align-items:flex-start}
  .rd-bar h2{font-size:19px;line-height:24px}
  .rd-years span{line-height:30px;padding:0 9px}
