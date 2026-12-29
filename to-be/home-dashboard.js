@@ -1,5 +1,5 @@
 (() => {
-  // Fixed January 2027 demo. Monetary values in the risk model are in thousands of rubles.
+  // Early February 2027 demo. Monetary values in the risk model are in thousands of rubles.
   const objects = ["Процессы и контроль", "Персонал и культура", "Законы и регуляторы", "Клиенты и продукты", "Проекты и изменения", "Внешняя среда", "Партнёры и поставки", "ИТ и непрерывность"];
   const icons = [
   "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#64717a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18\"/></svg>",
@@ -11,17 +11,18 @@
   "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#64717a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 4h12l3 3v13H4V4zM8 4v7h8V4M8 20v-5h8v5\"/></svg>",
   "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#64717a\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 17h12v4H6zM9 17v-3c0-2-2-3-2-6a5 5 0 0 1 10 0c0 3-2 4-2 6v3\"/></svg>"
 ];
+  // Label, used year-to-date, annual limit, portion in February.
   const limits = [
-    ['Прямые потери',2500,5000,'#ffb41b','#fff1c9'],
-    ['Косвенные потери',2550,3000,'#f56e65','#fce4e1'],
-    ['Кредитные потери',980,2000,'#2acf83','#d6f9e6']
+    ['Прямые потери',350,5000,18],
+    ['Косвенные потери',270,3000,12],
+    ['Кредитные потери',100,2000,6]
   ];
   const reports = {
     2027:{
-      actual:[1320,1520,1050,720,440,280,380,320],
-      forecast:[2360,2010,1540,1080,780,520,490,420],
+      actual:[160,150,130,100,70,50,40,20],
+      forecast:[2650,2150,1530,990,840,690,200,150],
       attention:[
-        [0,'Лимит под угрозой','Высокая утилизация',5],
+        [0,'Лимит под угрозой','Рост прогноза',5],
         [1,'Высокие риски без мер защиты','Открытые угрозы',2],
         [2,'Прогноз потерь превышает лимит','Рост потерь',3]
       ],
@@ -50,14 +51,14 @@
   const number = value => value.toLocaleString('ru-RU',{maximumFractionDigits:2});
   const amount = value => number(value/1000)+' млн ₽';
   const limitList=document.querySelector('.rd-limit-list');
-  limitList.innerHTML=limits.map(([label,used,total,color,track])=>{
+  limitList.innerHTML=limits.map(([label,used,total,month])=>{
     const percent=Math.round(100*used/total);
     return `<article><div><h3>${label}</h3>
       <div class="rd-amount"><b>${number(used*1000)} ₽</b><span>из ${number(total*1000)}</span></div>
-      <p>${number(used*1000)} ₽ за январь</p></div>
+      <p>${number(month*1000)} ₽ за февраль</p></div>
       <svg viewBox="0 0 92 92" role="img" aria-label="Использовано ${percent}%">
-        <circle cx="46" cy="46" r="41" fill="none" stroke="${track}" stroke-width="9"/>
-        <circle cx="46" cy="46" r="41" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 46 46)"/>
+        <circle cx="46" cy="46" r="41" fill="none" stroke="#d1fcdf" stroke-width="10"/>
+        <circle cx="46" cy="46" r="41" fill="none" stroke="#32d583" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.max(.1,percent-3.88)} 100" transform="rotate(-83 46 46)"/>
         <text x="46" y="52" text-anchor="middle" fill="#343a3f" font-size="16">${percent}%</text>
       </svg></article>`;
   }).join('');
@@ -69,23 +70,31 @@
   }
   function chart(report){
     const {actual,forecast}=report;
+    // Each sector has the same 174px outer radius and 75px inner radius.
+    // The limit, forecast and fact share one radial scale within that sector.
+    const inner=75,outer=174;
     const slices=forecast.map((value,i)=>{
-      const [ink,shade]=value>budget[i]?['#f5a99f','#fff2ef']:value>=budget[i]*.75?['#f7cd60','#fffae9']:['#7de4c8','#ebfbf6'];
-      const a=i*Math.PI/4+.009,b=(i+1)*Math.PI/4-.009;
-      const radius=x=>76+72*x/budget[i];
+      const [ink,shade]=value>budget[i]?['#fde4e1','#fff4f3']:value>=budget[i]*.75?['#fff1c9','#fffbec']:['#d1faec','#edfdf8'];
+      const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+      const scale=Math.max(budget[i],value,actual[i]);
+      const radius=x=>inner+(outer-inner)*x/scale;
+      const fact=Math.min(outer-1.6,radius(actual[i]));
       return `<g><title>${objects[i]} · Факт ${amount(actual[i])} · Лимит ${amount(budget[i])} · Прогноз ${amount(value)}</title>
-        <path d="${arc(radius(budget[i]),a,b,76)}" fill="${shade}"/>
-        <path d="${arc(radius(value),a,b,76)}" fill="${ink}" fill-opacity=".29"/>
-        <path d="${arc(radius(budget[i]),a,b)}" stroke="${ink}" stroke-opacity=".85" fill="none"/>
-        <path d="${arc(radius(actual[i]),a,b)}" stroke="#64717b" stroke-opacity=".6" stroke-dasharray="3 3" fill="none"/></g>`;
+        <path d="${arc(outer,a,b,inner)}" fill="${shade}"/>
+        <path d="${arc(radius(value),a,b,inner)}" fill="${ink}"/>
+        <path d="${arc(radius(budget[i]),a,b)}" stroke="#fff" stroke-opacity=".58" stroke-width="1" fill="none"/>
+        <path d="${arc(fact,a,b)}" stroke="#54656f" stroke-opacity=".28" stroke-width=".9" stroke-dasharray="2.5 3" fill="none"/>
+      </g>`;
     }).join('');
+    const separators=forecast.map((_,i)=>`M${point(inner,i*Math.PI/4)} L${point(outer,i*Math.PI/4)}`).join(' ');
     return `<div class="home-risk-wheel"><div class="rd-figure">
       <svg viewBox="0 0 380 380" role="img" aria-label="Прогноз потерь по объектам — ${amount(sum(forecast))}">
         ${slices}
-        <text x="190" y="185" text-anchor="middle" fill="#677179" font-size="14">Прогноз</text>
-        <text x="190" y="206" text-anchor="middle" fill="#24292e" font-size="16" font-weight="600">${amount(sum(forecast))}</text>
+        <path d="${separators}" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <text x="190" y="185" text-anchor="middle" fill="#677179" font-size="12">Прогноз</text>
+        <text x="190" y="204" text-anchor="middle" fill="#24292e" font-size="15" font-weight="600">${amount(sum(forecast))}</text>
       </svg>
-      ${objects.map((label,i)=>`<div class="rd-label"><span aria-hidden="true">${icons[i]}</span>${label}<small>Прогноз · <b>${amount(forecast[i])}</b></small></div>`).join('')}
+      ${objects.map((label,i)=>`<div class="rd-label"><span aria-hidden="true">${icons[i]}</span>${label}<small>${i<4 ? `Прогноз · <b>${amount(forecast[i])}</b>` : `<b>${amount(forecast[i])}</b> · Прогноз`}</small></div>`).join('')}
     </div><div class="rd-legend"><span>Факт</span><span>Лимит</span><span>Прогноз</span></div></div>`;
   }
   const grid=document.getElementById('rd-grid');
@@ -116,44 +125,43 @@
   const hint=document.getElementById('rd-hint');
   const picker=document.querySelector('.rd-years');
   const active=()=>picker.querySelector(':checked');
-  const key='norm:tobe:annual-summary:2026';
-  let dismissed=false;
-  try { dismissed=localStorage.getItem(key)==='seen'; } catch {}
+  const scrim=document.getElementById('scrim');
+  const status=document.getElementById('rd-status');
   const observer=new IntersectionObserver(([entry])=>{
-    if(entry.intersectionRatio>=.95 && !dismissed && document.getElementById('scrim').hidden){
+    if(entry.intersectionRatio>=.95 && active().value==='2027' && scrim.hidden && armed){
       hint.hidden=false;
       observer.disconnect();
     }
   },{threshold:[.95]});
-  function watch(){
-    if(!dismissed && hint.hidden){
-      observer.disconnect();
+  let armed=false;
+  function dismiss(){
+    armed=false;
+    observer.disconnect();
+    hint.hidden=true;
+  }
+  function showWhenVisible(){
+    dismiss();
+    if(active().value==='2027' && scrim.hidden){
+      armed=true;
       observer.observe(picker);
     }
   }
-  function dismiss(){
-    dismissed=true;
-    hint.hidden=true;
-    observer.disconnect();
-    try { localStorage.setItem(key,'seen'); } catch {}
-  }
-  hint.querySelector('button').addEventListener('click',()=>{
+  function closeHint(){
     dismiss();
     active().focus({preventScroll:true});
-  });
+  }
+  hint.querySelector('button').addEventListener('click',closeHint);
   document.querySelector('.rd-switch').addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!hint.hidden){
-      dismiss();
-      active().focus({preventScroll:true});
-    }
+    if(event.key==='Escape'&&!hint.hidden)closeHint();
   });
   picker.addEventListener('change',()=>{
-    dismiss();
-    render(active().value);
-    document.getElementById('rd-status').textContent='Объекты управления рисками за '+active().value+' год';
+    const year=active().value;
+    render(year);
+    showWhenVisible();
+    status.textContent='Объекты управления рисками за '+year+' год';
   });
   picker.querySelector('[value="2027"]').checked=true;
   render('2027');
-  watch();
-  new MutationObserver(watch).observe(document.getElementById('scrim'),{attributes:true,attributeFilter:['hidden']});
+  showWhenVisible();
+  new MutationObserver(showWhenVisible).observe(scrim,{attributes:true,attributeFilter:['hidden']});
 })();
