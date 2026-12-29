@@ -9,7 +9,7 @@
 .rd-amount b{font-size:20px;color:#24292e}
 .rd-limit-list p{font-size:12px;line-height:16px;margin:7px 0 0}
 .rd-limit-list svg{width:92px;height:auto}
-.rd-objects{margin-top:40px}
+.rd-objects{margin-top:66px}
 .rd-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
 .rd-bar h2{margin:0}
 .rd-switch{position:relative;flex:none}
@@ -19,43 +19,47 @@
 .rd-years span{display:block;color:#616b74;font-size:12px;font-weight:600;line-height:24px;padding:0 9px;border-radius:22px}
 .rd-years input:checked+span{background:white;color:#1d252a;box-shadow:0 1px 4px #18242b14}
 .rd-years input:focus-visible+span{outline:2px solid #16876d;outline-offset:1px}
-/* Center the pointer and pivot on the same axis. In tight gutters, anchor
-   to the whole segmented control so the popover stays inside the page. */
-.rd-switch{--hint-width:220px;--anchor:26px}
+/* Report callout: 173 × 56 at 1×. Keep the pointer and the pivot together. */
+.rd-switch{--hint-width:173px;--anchor:26px}
 #rd-hint:not([hidden]){
-  --mint:#32d5a7;
   position:absolute;bottom:calc(100% + 9px);right:calc(var(--anchor) - var(--hint-width)/2);
-  width:var(--hint-width);min-height:40px;padding:4px 5px 4px 14px;
-  display:flex;align-items:center;justify-content:space-between;gap:4px;
-  color:#fff;background:var(--mint);border-radius:12px;
-  font-size:12px;line-height:16px;font-weight:600;
+  width:var(--hint-width);min-height:56px;padding:12px 0;display:grid;place-items:center;
+  color:#fff;background:linear-gradient(99deg,#32d5a7,#32d583);border-radius:11px;
+  font-size:12px;line-height:16px;font-weight:700;text-align:center;
   transform-origin:50% calc(100% + 5px);
-  animation:rd-show .22s ease-out,rd-wave .8s ease-in-out 5s
+  animation:rd-show .22s ease-out,rd-wave 10s ease-in-out 5s infinite
 }
-#rd-hint:after{content:'';position:absolute;top:calc(100% - 1px);left:50%;transform:translateX(-50%);border:7px solid transparent;border-top:6px solid var(--mint);border-bottom:0}
-#rd-hint button{border:0;background:transparent;display:grid;place-items:center;color:inherit;width:24px;height:30px;flex:none;border-radius:9px}
-#rd-hint button:hover{background:#ffffff30}
-#rd-hint button:focus-visible{outline:2px solid white;outline-offset:-2px}
-@keyframes rd-show{from{opacity:0;transform:translateY(4px)}}
-@keyframes rd-wave{0%,100%{transform:none}18%{transform:rotate(2deg)}38%{transform:rotate(-2deg)}58%{transform:rotate(1.4deg)}78%{transform:rotate(-.8deg)}}
-@media(max-width:1559px){
- .rd-switch{--hint-width:136px;--anchor:50%}
- .rd-objects{margin-top:56px}
- #rd-hint:not([hidden]){padding:7px 3px 7px 9px;gap:0}
+#rd-hint>span{display:block;white-space:nowrap}
+#rd-hint::after{
+  content:'';position:absolute;top:calc(100% - .5px);left:50%;transform:translateX(-50%);
+  width:16px;height:6px;background:#32d594;
+  clip-path:path('M0 0 H16 C12 .6 11 3 8.7 5.2 Q8 5.9 7.3 5.2 C5 3 4 .6 0 0 Z')
 }
-@media(max-width:1759px){
- .is-rail-expanded .rd-switch{--hint-width:136px;--anchor:50%}
- .is-rail-expanded .rd-objects{margin-top:56px}
- .is-rail-expanded #rd-hint:not([hidden]){padding:7px 3px 7px 9px;gap:0}
+#rd-hint button{
+  position:absolute;top:-1px;right:-1px;display:grid;place-items:center;
+  width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit
 }
-@media(max-width:900px){
- .rd-switch{--hint-width:120px;--anchor:50%}
- #rd-hint:not([hidden]){padding:7px 3px 7px 9px}
- #rd-hint button{width:24px}
- .rd-objects{margin-top:72px}
+#rd-hint button svg{width:10px;height:10px;border-radius:50%;background:rgb(255 255 255 / 18%);transition:background .15s}
+#rd-hint button:hover svg,#rd-hint button:focus-visible svg{background:rgb(255 255 255 / 36%)}
+#rd-hint button:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+@keyframes rd-show{from{opacity:0;translate:0 4px}}
+/* 800 ms motion, 9200 ms still. Hiding the callout cancels both animations. */
+@keyframes rd-wave{
+  0%,8%,100%{transform:rotate(0deg)}
+  1.4%{transform:rotate(2deg)}
+  3%{transform:rotate(-2deg)}
+  4.6%{transform:rotate(1.4deg)}
+  6.2%{transform:rotate(-.8deg)}
+}
+@media(max-width:1499px){
+  .rd-switch{--hint-width:140px;--anchor:calc(50% + 3px)}
+}
+@media(max-width:1699px){
+  .is-rail-expanded .rd-switch{--hint-width:140px;--anchor:calc(50% + 3px)}
 }
 @media(max-width:600px){
- .rd-switch,.is-rail-expanded .rd-switch{--hint-width:120px;--anchor:calc(50% + 5px)}
+  .rd-switch,.is-rail-expanded .rd-switch{--hint-width:130px;--anchor:calc(50% + 9px)}
+  #rd-hint:not([hidden]){font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){#rd-hint:not([hidden]){animation:none}}
 .rd-objects .home-risk-grid{align-items:start}
