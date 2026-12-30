@@ -165,6 +165,26 @@ require('node:fs').mkdirSync(output, {recursive:true});
       await award.waitFor({state:'hidden'});
       assert.ok(await page.locator('.home-avatar').evaluate(el=>el.classList.contains('nh-award-unread')));
     }
+    // The greeting runs on the first actual home entry, not behind the chat.
+    for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+      await page.setViewportSize(viewport);
+      await page.goto(origin+'/to-be/?entry=home');
+      await page.waitForFunction(()=>document.querySelector('#home-greeting')?.dataset.greetingMotion==='complete');
+      const heading=page.locator('#home-greeting');
+      assert.equal(await heading.textContent(),'Привет! Я твой виртуальный помощник.');
+      assert.equal(await heading.locator('i').count(),0);
+      assert.equal(await heading.locator('span').evaluate(el=>getComputedStyle(el).color),'rgb(50, 201, 155)');
+      assert.equal(await page.evaluate(()=>window.gsap.version),'3.13.0');
+    }
+    await page.goto(origin+'/to-be/');
+    assert.equal(await page.locator('#home-greeting').getAttribute('data-greeting-motion'),null);
+    await closeChat();
+    await page.waitForFunction(()=>document.querySelector('#home-greeting')?.dataset.greetingMotion==='complete');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto(origin+'/to-be/?entry=home');
+    await page.waitForFunction(()=>document.querySelector('#home-greeting')?.dataset.greetingMotion==='reduced');
+    assert.equal(await page.locator('#home-greeting i').count(),0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     assert.deepEqual(errors,[]);
     console.log('VND entries, dismissal, supplied query, root and scenario map passed.');
   } finally {await browser.close();}
