@@ -1304,7 +1304,33 @@ if(target&&host){
  let norm=null;
  const fit=()=>{const size=Math.round((target.clientWidth||150)*96/72);host.style.width=size+'px';host.style.height=size+'px';norm?.setSize(size);return size};
  const observer=new ResizeObserver(fit);observer.observe(target);fit();
- const reveal=()=>target.classList.add('is-ready');
+ // A single, quiet handoff from the static mark to the first ready mascot frame.
+ const fallback=target.querySelector('.home-mascot-fallback');
+ const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const reveal=()=>{
+  if(target.classList.contains('is-ready'))return;
+  const gsap=window.gsap,avatar=host.firstElementChild;
+  if(!gsap||!fallback||!avatar||motion.matches){
+   target.classList.add('is-ready');target.dataset.mascotMotion=motion.matches?'reduced':'instant';return;
+  }
+  // Pin the original opacity before switching the CSS state; keep the host's centering transform intact.
+  gsap.set(fallback,{opacity:1,scale:1});
+  gsap.set(host,{opacity:0});
+  gsap.set(avatar,{scale:.96,transformOrigin:'50% 50%'});
+  target.classList.add('is-ready');target.dataset.mascotMotion='running';
+  const timeline=gsap.timeline({onComplete:()=>{
+   gsap.set(fallback,{clearProps:'opacity,transform'});
+   gsap.set(host,{clearProps:'opacity'});
+   gsap.set(avatar,{clearProps:'transform,transformOrigin'});
+   motion.removeEventListener('change',reduce);
+   target.dataset.mascotMotion='complete';
+  }});
+  function reduce(event){if(event.matches)timeline.progress(1)}
+  motion.addEventListener('change',reduce);
+  timeline.to(fallback,{opacity:0,scale:.92,duration:.32,ease:'power2.inOut'},0)
+   .to(host,{opacity:1,duration:.42,ease:'power2.out'},.04)
+   .to(avatar,{scale:1,duration:.42,ease:'power3.out'},.04);
+ };
  host.addEventListener('norm-idle-ready',reveal);host.addEventListener('norm-ready',reveal);
  try{const {mountNormReactions}=await import('https://hoseantonio85-art.github.io/norm-mascot/lib/norm-reactions.js?v=2');norm=mountNormReactions(host,{preset:'l',size:fit(),target,activityTarget:document.getElementById('norm-home'),sleepAfterMs:30000,hover:true});}
  catch(e){observer.disconnect();console.warn('Home mascot fallback:',e)}

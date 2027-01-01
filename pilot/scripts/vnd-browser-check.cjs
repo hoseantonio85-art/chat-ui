@@ -185,6 +185,49 @@ require('node:fs').mkdirSync(output, {recursive:true});
     await page.waitForFunction(()=>document.querySelector('#home-greeting')?.dataset.greetingMotion==='reduced');
     assert.equal(await page.locator('#home-greeting i').count(),0);
     await page.emulateMedia({reducedMotion:'no-preference'});
+    // Isolate the logo-to-mascot handoff from the external asset loading speed.
+    await page.route('**/norm-mascot/lib/norm-reactions.js*',route=>route.fulfill({
+      contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},
+      body:`export function mountNormReactions(host){
+        host.append(document.createElement('span'));
+        return {getState:()=> 'idle',setSize(){},setThinking(){},like(){},destroy(){}};
+      }`
+    }));
+    for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+      await page.setViewportSize(viewport);
+      await page.goto(origin+'/to-be/index.html?entry=home');
+      const mascot=page.locator('#home-mascot');
+      const host=page.locator('#home-mascot-host');
+      const logo=mascot.locator('.home-mascot-fallback');
+      await host.locator(':scope > span').waitFor({state:'attached'});
+      const initial=await mascot.boundingBox();
+      assert.equal(await logo.evaluate(el=>getComputedStyle(el).opacity),'1');
+      assert.equal(await host.evaluate(el=>getComputedStyle(el).opacity),'0');
+      await host.evaluate(el=>el.dispatchEvent(new CustomEvent('norm-idle-ready')));
+      await page.waitForFunction(()=>{
+        const host=document.getElementById('home-mascot-host');
+        const logo=document.querySelector('.home-mascot-fallback');
+        const a=Number(getComputedStyle(host).opacity),b=Number(getComputedStyle(logo).opacity);
+        return a>0 && a<1 && b>0 && b<1;
+      });
+      // The full reaction renderer may finish during the first fade; it must not restart it.
+      await host.evaluate(el=>el.dispatchEvent(new CustomEvent('norm-ready')));
+      await page.waitForFunction(()=>document.getElementById('home-mascot').dataset.mascotMotion==='complete');
+      assert.equal(await logo.evaluate(el=>getComputedStyle(el).opacity),'0');
+      assert.equal(await host.evaluate(el=>getComputedStyle(el).opacity),'1');
+      assert.equal(await host.evaluate(el=>el.style.opacity),'');
+      assert.deepEqual(await mascot.boundingBox(),initial);
+      await host.evaluate(el=>el.dispatchEvent(new CustomEvent('norm-ready')));
+      assert.equal(await mascot.getAttribute('data-mascot-motion'),'complete');
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto(origin+'/to-be/index.html?entry=home');
+    const mascotHost=page.locator('#home-mascot-host');
+    await mascotHost.locator(':scope > span').waitFor({state:'attached'});
+    await mascotHost.evaluate(el=>el.dispatchEvent(new CustomEvent('norm-ready')));
+    assert.equal(await page.locator('#home-mascot').getAttribute('data-mascot-motion'),'reduced');
+    assert.equal(await mascotHost.evaluate(el=>getComputedStyle(el).opacity),'1');
+    await page.emulateMedia({reducedMotion:'no-preference'});
     assert.deepEqual(errors,[]);
     console.log('VND entries, dismissal, supplied query, root and scenario map passed.');
   } finally {await browser.close();}
